@@ -18,7 +18,7 @@ struct TabModel: Identifiable {
 let tabs = [
     TabModel(label: "Home", icon: "house.fill", view: .home),
     TabModel(label: "Shelf", icon: "tray.fill", view: .shelf),
-    TabModel(label: "Claude", icon: "terminal.fill", view: .claude)
+    TabModel(label: "Agents", icon: "terminal.fill", view: .claude)
 ]
 
 struct TabSelectionView: View {
@@ -26,13 +26,14 @@ struct TabSelectionView: View {
     @Namespace var animation
     @Default(.boringShelf) private var shelfEnabled
     @Default(.claudeMonitorEnabled) private var claudeEnabled
+    @Default(.codexMonitorEnabled) private var codexEnabled
 
     private var visibleTabs: [TabModel] {
         tabs.filter { tab in
             switch tab.view {
             case .home: return true
             case .shelf: return shelfEnabled
-            case .claude: return claudeEnabled
+            case .claude: return claudeEnabled || codexEnabled
             }
         }
     }

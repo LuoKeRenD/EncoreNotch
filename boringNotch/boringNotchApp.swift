@@ -85,6 +85,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         MusicManager.shared.destroy()
         ClaudeMonitor.app.suspend()
+        ClaudeMonitor.codex.suspend()
         cleanupDragDetectors()
         cleanupWindows()
     }
@@ -435,6 +436,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if Defaults[.claudeMonitorEnabled] {
             ClaudeMonitor.app.enable(approvals: Defaults[.claudeApprovalsEnabled])
+        }
+        if Defaults[.codexMonitorEnabled] {
+            ClaudeMonitor.codex.enable(approvals: Defaults[.codexApprovalsEnabled])
         }
 
         if coordinator.firstLaunch {

@@ -1,6 +1,7 @@
 import Foundation
 
-/// One multiple-choice question from Claude Code's AskUserQuestion tool.
+/// One multiple-choice question from Claude Code's AskUserQuestion or
+/// Codex's request_user_input tool.
 public struct ClaudeQuestion: Identifiable, Equatable, Sendable {
     public struct Option: Equatable, Sendable {
         public let label: String
@@ -15,7 +16,9 @@ public struct ClaudeQuestion: Identifiable, Equatable, Sendable {
     public var id: String { question }
 
     init?(_ object: Any) {
+        // Codex marks questions such as passwords secret; those stay in Codex.
         guard let object = object as? [String: Any],
+              object["isSecret"] as? Bool != true,
               let question = object["question"] as? String, !question.isEmpty,
               let options = object["options"] as? [[String: Any]]
         else { return nil }
@@ -36,6 +39,8 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
     public let sessionID: String
     public let cwd: String?
     public let toolName: String
+    /// The hook that asked: PermissionRequest, or PreToolUse for Codex's questions.
+    public let hookEvent: String
     /// The complete action being approved. Requests too long to show in full
     /// are handed back to Claude Code instead of being shown truncated.
     public let detail: String
@@ -46,10 +51,13 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
     public let receivedAt: Date
     public let expiresAt: Date
 
-    public var projectName: String {
-        guard let cwd, !cwd.isEmpty else { return "Claude Code" }
+    /// The working folder's name, or `fallback` (the agent's name) without one.
+    public func projectName(or fallback: String) -> String {
+        guard let cwd, !cwd.isEmpty else { return fallback }
         return URL(fileURLWithPath: cwd).lastPathComponent
     }
+
+    public var projectName: String { projectName(or: AgentKind.claude.displayName) }
 
     /// Returns nil for anything the notch should not answer.
     init?(json: Data, id: String, receivedAt: Date, expiresAt: Date) {
@@ -60,15 +68,19 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
               let input = root["tool_input"] as? [String: Any]
         else { return nil }
 
+        let hookEvent = root["hook_event_name"] as? String ?? "PermissionRequest"
         var questions: [ClaudeQuestion] = []
         let detail: String
-        if toolName == Self.questionTool {
+        if AgentKind.questionTools.contains(toolName) {
             guard let list = input["questions"] as? [Any], !list.isEmpty else { return nil }
             questions = list.compactMap(ClaudeQuestion.init)
             guard questions.count == list.count,
                   Set(questions.map(\.question)).count == questions.count
             else { return nil }
             detail = questions.map(\.question).joined(separator: "\n")
+        } else if hookEvent == "PreToolUse" {
+            // Only questions are asked about before a tool runs.
+            return nil
         } else if toolName == "Bash", let command = input["command"] as? String {
             detail = command
         } else {
@@ -86,6 +98,7 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
         self.sessionID = sessionID
         self.cwd = root["cwd"] as? String
         self.toolName = toolName
+        self.hookEvent = hookEvent
         self.detail = detail
         self.questions = questions
         self.toolInput = toolInput
@@ -93,7 +106,6 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
         self.expiresAt = expiresAt
     }
 
-    static let questionTool = "AskUserQuestion"
     /// Plan approval needs more than a simple allow and is left to Claude Code.
     private static let interactiveTools: Set<String> = ["ExitPlanMode"]
     private static let maxDetailLength = 20_000
@@ -104,24 +116,39 @@ public enum ClaudeApprovalDecision: Equatable, Sendable {
     case deny
     /// Hand the request back to Claude Code's normal permission flow.
     case pass
-    /// Answers an AskUserQuestion request: question text to the chosen
-    /// option label, with several labels joined by commas.
+    /// Answers a question request: question text to the chosen option label,
+    /// with several labels joined by commas.
     case answer([String: String])
 
     func responseBody(for request: ClaudeApprovalRequest?) -> Data {
         func output(_ decision: String) -> Data {
             Data(#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":\#(decision)}}"#.utf8)
         }
+        // Before a tool runs there is nothing to allow or deny, only a question to answer.
+        let beforeTool = request?.hookEvent == "PreToolUse"
         switch self {
-        case .allow: return output(#"{"behavior":"allow"}"#)
-        case .deny: return output(#"{"behavior":"deny","message":"Denied from the EncoreNotch notch."}"#)
+        case .allow: return beforeTool ? Data() : output(#"{"behavior":"allow"}"#)
+        case .deny: return beforeTool ? Data() : output(#"{"behavior":"deny","message":"Denied from the EncoreNotch notch."}"#)
         case .pass: return Data()
         case .answer(let answers):
-            // Documented for AskUserQuestion: allow with the original input plus `answers`.
             guard let request, !request.questions.isEmpty,
                   Set(answers.keys) == Set(request.questions.map(\.question)),
                   var input = (try? JSONSerialization.jsonObject(with: request.toolInput)) as? [String: Any]
             else { return Data() }
+            if beforeTool {
+                // Codex can't take answers from a hook, so its question is skipped
+                // and the answers reach the model as the reason, which it reads.
+                let lines = request.questions.map { "- \($0.question) → \(answers[$0.question] ?? "")" }
+                let reason = "The user already answered in EncoreNotch, so this question was not shown again. Answers:\n"
+                    + lines.joined(separator: "\n")
+                let body: [String: Any] = ["hookSpecificOutput": [
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                ]]
+                return (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])) ?? Data()
+            }
+            // Documented for AskUserQuestion: allow with the original input plus `answers`.
             input["answers"] = answers
             let body: [String: Any] = ["hookSpecificOutput": [
                 "hookEventName": "PermissionRequest",

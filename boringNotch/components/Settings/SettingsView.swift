@@ -32,7 +32,7 @@ struct SettingsView: View {
                     Label("Shelf", systemImage: "books.vertical")
                 }
                 NavigationLink(value: "Claude") {
-                    Label("Claude Code", systemImage: "terminal")
+                    Label("Agent monitoring", systemImage: "terminal")
                 }
                 NavigationLink(value: "Shortcuts") {
                     Label("Shortcuts", systemImage: "keyboard")
@@ -63,7 +63,7 @@ struct SettingsView: View {
                 case "Shelf":
                     Shelf()
                 case "Claude":
-                    ClaudeSettings()
+                    AgentSettings()
                 case "Shortcuts":
                     Shortcuts()
                 case "Extensions":

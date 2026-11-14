@@ -25,10 +25,11 @@ enum ClawdScript: Equatable {
     case typing
     /// Stands and blinks. Loops. Slot sized.
     case idle
-    /// Bounces beside a "!". Loops. Slot sized.
-    case alert
+    /// Bounces beside a "!". Loops. Slot sized. `question` is for a question
+    /// rather than a permission request; Clawd shows "!" for both.
+    case alert(question: Bool)
     /// Walks in from the left edge, then bounces beside a "!". Fills the given width.
-    case enterThenAlert
+    case enterThenAlert(question: Bool)
     /// Jumps, waves and leaves. `.spectrum` is slot sized; the others fill the given width.
     case celebrate(ClawdProp)
 
@@ -297,7 +298,7 @@ private struct FrameRenderer {
 // MARK: - Timeline
 
 /// Keyframes for one layer property over a script's one-shot duration.
-private struct Track<Value> {
+struct Track<Value> {
     var times: [TimeInterval] = []
     var values: [Value] = []
 
@@ -334,7 +335,7 @@ private struct Track<Value> {
 }
 
 /// Piecewise-linear horizontal movement, so a carried prop can follow Clawd.
-private struct Path1D {
+struct Path1D {
     private(set) var keys: [(time: TimeInterval, x: CGFloat)] = []
 
     mutating func add(_ x: CGFloat, at time: TimeInterval) {
@@ -512,7 +513,7 @@ final class ClawdSpriteView: NSView {
     }
 
     private func playEnterThenAlert(_ renderer: FrameRenderer) {
-        let columns = ClawdScript.enterThenAlert.slotColumns
+        let columns = ClawdScript.typing.slotColumns
         let walkDuration: TimeInterval = 0.7
         placeSprite(columns: columns, x: 0)
 

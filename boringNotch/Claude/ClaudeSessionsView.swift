@@ -8,7 +8,35 @@ import Defaults
 import SwiftUI
 
 struct ClaudeSessionsView: View {
-    @ObservedObject private var monitor = ClaudeMonitor.app
+    @ObservedObject private var claude = ClaudeMonitor.app
+    @ObservedObject private var codex = ClaudeMonitor.codex
+
+    var body: some View {
+        if [claude, codex].allSatisfy({ $0.sessions.isEmpty && $0.pendingApprovals.isEmpty }) {
+            VStack(spacing: 6) {
+                Image(systemName: "terminal")
+                    .font(.title2)
+                Text("No active agent sessions")
+                    .font(.subheadline)
+            }
+            .foregroundStyle(.gray)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    AgentSessionsSection(monitor: claude)
+                    AgentSessionsSection(monitor: codex)
+                }
+                .padding(.top, 8)
+            }
+            .scrollIndicators(.never)
+        }
+    }
+}
+
+/// One agent's sessions, each with its waiting requests inside its row.
+private struct AgentSessionsSection: View {
+    @ObservedObject var monitor: ClaudeMonitor
 
     private func identity(ofSession id: String) -> String? {
         monitor.sessions.first { $0.id == id }?.identityLabel(among: monitor.sessions)
@@ -18,60 +46,44 @@ struct ClaudeSessionsView: View {
     private func card(for request: ClaudeApprovalRequest, embedded: Bool) -> some View {
         let identity = identity(ofSession: request.sessionID)
         if request.questions.isEmpty {
-            ClaudeApprovalCard(request: request, identity: identity, embedded: embedded) { decision in
+            ClaudeApprovalCard(request: request, agent: monitor.agent, identity: identity, embedded: embedded) { decision in
                 monitor.resolve(request, decision: decision)
             }
         } else {
-            ClaudeQuestionCard(request: request, identity: identity, embedded: embedded) { decision in
+            ClaudeQuestionCard(request: request, agent: monitor.agent, identity: identity, embedded: embedded) { decision in
                 monitor.resolve(request, decision: decision)
             }
         }
     }
 
     var body: some View {
-        if monitor.sessions.isEmpty && monitor.pendingApprovals.isEmpty {
-            VStack(spacing: 6) {
-                Image(systemName: "terminal")
-                    .font(.title2)
-                Text("No active Claude Code sessions")
-                    .font(.subheadline)
-            }
-            .foregroundStyle(.gray)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            ScrollView {
-                LazyVStack(spacing: 8) {
-                    // Requests from a session not seen yet have nowhere else to go.
-                    let known = Set(monitor.sessions.map(\.id))
-                    ForEach(monitor.pendingApprovals.filter { !known.contains($0.sessionID) }) { request in
-                        card(for: request, embedded: false)
-                    }
-                    ForEach(monitor.sessions) { session in
-                        let requests = monitor.pendingApprovals.filter { $0.sessionID == session.id }
-                        if requests.isEmpty {
-                            ClaudeSessionRow(session: session, identity: session.identityLabel(among: monitor.sessions))
-                        } else {
-                            // A request belongs to its session, so it opens inside that row.
-                            VStack(alignment: .leading, spacing: 8) {
-                                ClaudeSessionRow(session: session, identity: session.identityLabel(among: monitor.sessions))
-                                ForEach(requests) { request in
-                                    card(for: request, embedded: true)
-                                }
-                            }
-                            .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.08)))
-                        }
+        // Requests from a session not seen yet have nowhere else to go.
+        let known = Set(monitor.sessions.map(\.id))
+        ForEach(monitor.pendingApprovals.filter { !known.contains($0.sessionID) }) { request in
+            card(for: request, embedded: false)
+        }
+        ForEach(monitor.sessions) { session in
+            let requests = monitor.pendingApprovals.filter { $0.sessionID == session.id }
+            if requests.isEmpty {
+                ClaudeSessionRow(session: session, agent: monitor.agent, identity: session.identityLabel(among: monitor.sessions))
+            } else {
+                // A request belongs to its session, so it opens inside that row.
+                VStack(alignment: .leading, spacing: 8) {
+                    ClaudeSessionRow(session: session, agent: monitor.agent, identity: session.identityLabel(among: monitor.sessions))
+                    ForEach(requests) { request in
+                        card(for: request, embedded: true)
                     }
                 }
-                .padding(.top, 8)
+                .padding(8)
+                .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.08)))
             }
-            .scrollIndicators(.never)
         }
     }
 }
 
 private struct ClaudeApprovalCard: View {
     let request: ClaudeApprovalRequest
+    let agent: AgentKind
     let identity: String?
     /// Shown inside its session's row, which already names the session.
     var embedded = false
@@ -84,11 +96,11 @@ private struct ClaudeApprovalCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 if !embedded {
-                    ClaudeSpinner(state: .waitingForApproval(tool: request.toolName))
+                    AgentIndicator(agent: agent, state: .waitingForApproval(tool: request.toolName))
                         .frame(width: 14)
                 }
                 Group {
-                    if embedded { Text("Wants to use \(request.toolName)") } else { Text("\(identity.map { "\(request.projectName) · \($0)" } ?? request.projectName) wants to use \(request.toolName)") }
+                    if embedded { Text("Wants to use \(request.toolName)") } else { Text("\(identity.map { "\(request.projectName(or: agent.displayName)) · \($0)" } ?? request.projectName(or: agent.displayName)) wants to use \(request.toolName)") }
                 }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -121,7 +133,7 @@ private struct ClaudeApprovalCard: View {
         }
     }
 
-    private func decisionButton(_ title: String, fill: Color, decision: ClaudeApprovalDecision) -> some View {
+    private func decisionButton(_ title: LocalizedStringKey, fill: Color, decision: ClaudeApprovalDecision) -> some View {
         Button {
             onDecision(decision)
         } label: {
@@ -142,6 +154,7 @@ private struct ClaudeApprovalCard: View {
 /// Answers Claude's AskUserQuestion from the notch.
 private struct ClaudeQuestionCard: View {
     let request: ClaudeApprovalRequest
+    let agent: AgentKind
     let identity: String?
     /// Shown inside its session's row, which already names the session.
     var embedded = false
@@ -160,11 +173,11 @@ private struct ClaudeQuestionCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if !embedded {
-                    ClaudeSpinner(state: .waitingForApproval(tool: request.toolName))
+                    AgentIndicator(agent: agent, state: .waitingForApproval(tool: request.toolName))
                         .frame(width: 14)
                 }
                 Group {
-                    if embedded { Text("Claude asks") } else { Text("\(identity.map { "\(request.projectName) · \($0)" } ?? request.projectName) asks") }
+                    if embedded { if agent == .codex { Text("Codex asks") } else { Text("Claude asks") } } else { Text("\(identity.map { "\(request.projectName(or: agent.displayName)) · \($0)" } ?? request.projectName(or: agent.displayName)) asks") }
                 }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -208,7 +221,7 @@ private struct ClaudeQuestionCard: View {
                 Button {
                     onDecision(.pass)
                 } label: {
-                    capsule("Answer in terminal", fill: Color.white.opacity(0.14))
+                    capsule(agent == .codex ? "Answer in Codex" : "Answer in terminal", fill: Color.white.opacity(0.14))
                 }
                 .buttonStyle(.plain)
                 .disabled(!armed)
@@ -282,6 +295,7 @@ private struct ClaudeQuestionCard: View {
 
 private struct ClaudeSessionRow: View {
     let session: ClaudeSession
+    let agent: AgentKind
     let identity: String?
 
     /// Where the title starts: row padding, spinner and spacing.
@@ -291,24 +305,43 @@ private struct ClaudeSessionRow: View {
         switch session.state {
         case .waitingForInput: return String(localized: "Ready")
         case .working(let tool): return tool.map { String(localized: "Running \($0)") } ?? String(localized: "Working")
-        case .waitingForApproval(let tool): return tool.map { String(localized: "Needs approval for \($0)") } ?? String(localized: "Needs your input")
+        case .waitingForApproval(let tool):
+            guard let tool, !AgentKind.questionTools.contains(tool) else { return String(localized: "Needs your input") }
+            return String(localized: "Needs approval for \(tool)")
         case .compacting: return String(localized: "Compacting conversation")
         case .failed(let reason): return reason.map { String(localized: "Failed: \($0)") } ?? String(localized: "Failed")
         }
     }
 
+    /// The status, followed by the command or file the agent is working on.
+    private var statusLine: String {
+        guard let action = session.action else { return status }
+        switch session.state {
+        case .working, .waitingForApproval: return "\(status) · \(action)"
+        case .compacting, .failed, .waitingForInput: return status
+        }
+    }
+
     var body: some View {
         HStack(spacing: 10) {
-            ClaudeSpinner(state: session.state)
+            AgentIndicator(agent: agent, state: session.state)
                 .frame(width: 14)
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text(session.projectName)
+                    Text(session.projectName(or: agent.displayName))
                         .font(.headline)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .layoutPriority(1)
+                    if agent == .codex {
+                        // Claude Code sessions stay unlabelled, as before Codex was added.
+                        Text(agent.displayName)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 5)
+                            .background(Capsule().fill(Color(nsColor: codexBlue)))
+                    }
                     if let identity {
                         Text(identity)
                             .font(.subheadline)
@@ -317,11 +350,19 @@ private struct ClaudeSessionRow: View {
                             .truncationMode(.tail)
                     }
                 }
-                Text(status)
+                Text(statusLine)
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                if let task = session.task {
+                    // What the agent was asked to do, from the latest prompt.
+                    Text(task)
+                        .font(.caption)
+                        .foregroundStyle(.gray.opacity(0.75))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
 
             Spacer(minLength: 8)
@@ -349,74 +390,103 @@ private struct ClaudeSessionRow: View {
     }
 }
 
-struct ClaudeSettings: View {
-    @ObservedObject private var monitor = ClaudeMonitor.app
+/// Settings for monitoring coding agents: Claude Code and Codex.
+struct AgentSettings: View {
+    @ObservedObject private var claude = ClaudeMonitor.app
+    @ObservedObject private var codex = ClaudeMonitor.codex
     @ObservedObject private var coordinator = BoringViewCoordinator.shared
     @Default(.claudeMusicIndicator) private var musicIndicator
 
-    private var enabled: Binding<Bool> {
+    private func keys(for agent: AgentKind) -> (enabled: Defaults.Key<Bool>, approvals: Defaults.Key<Bool>) {
+        agent == .codex
+            ? (.codexMonitorEnabled, .codexApprovalsEnabled)
+            : (.claudeMonitorEnabled, .claudeApprovalsEnabled)
+    }
+
+    private func enabled(_ monitor: ClaudeMonitor) -> Binding<Bool> {
         Binding(
             get: { monitor.isEnabled },
             set: { on in
+                let keys = keys(for: monitor.agent)
                 if on {
                     monitor.enable()
                 } else {
                     monitor.disable()
-                    if coordinator.currentView == .claude { coordinator.currentView = .home }
+                    let othersRunning = [claude, codex].contains { $0 !== monitor && $0.isEnabled }
+                    if !othersRunning, coordinator.currentView == .claude { coordinator.currentView = .home }
                 }
-                Defaults[.claudeMonitorEnabled] = monitor.isEnabled
-                if !monitor.isEnabled { Defaults[.claudeApprovalsEnabled] = false }
+                Defaults[keys.enabled] = monitor.isEnabled
+                if !monitor.isEnabled { Defaults[keys.approvals] = false }
             }
         )
     }
 
-    private var approvals: Binding<Bool> {
+    private func approvals(_ monitor: ClaudeMonitor) -> Binding<Bool> {
         Binding(
             get: { monitor.approvalsEnabled },
             set: { on in
                 monitor.setApprovalsEnabled(on)
-                Defaults[.claudeApprovalsEnabled] = monitor.approvalsEnabled
+                Defaults[keys(for: monitor.agent).approvals] = monitor.approvalsEnabled
             }
         )
+    }
+
+    @ViewBuilder
+    private func error(of monitor: ClaudeMonitor) -> some View {
+        if let error = monitor.lastError {
+            Text(error)
+                .foregroundStyle(.red)
+        }
     }
 
     var body: some View {
         Form {
             Section {
-                Toggle("Show live Claude Code sessions", isOn: enabled)
-                Toggle("Approve permission requests from the notch", isOn: approvals)
-                    .disabled(!monitor.isEnabled)
-                if let error = monitor.lastError {
-                    Text(error)
-                        .foregroundStyle(.red)
-                }
+                Toggle("Show live Claude Code sessions", isOn: enabled(claude))
+                Toggle("Approve permission requests from the notch", isOn: approvals(claude))
+                    .disabled(!claude.isEnabled)
+                error(of: claude)
             } header: {
-                Text("Monitoring")
+                Text("Claude Code")
+            }
+
+            Section {
+                Toggle("Show live Codex sessions", isOn: enabled(codex))
+                Toggle("Approve permission requests from the notch", isOn: approvals(codex))
+                    .disabled(!codex.isEnabled)
+                error(of: codex)
+            } header: {
+                Text("Codex")
+            } footer: {
+                Text("Codex runs a new hook only after you trust it. After turning this on, open /hooks in Codex, or Settings > Hooks in the Codex app, and trust the EncoreNotch hooks. With notch approvals on, Codex's multiple-choice questions can be answered in the notch too: the question is skipped and the answer reaches Codex as the reason.")
+                    .foregroundStyle(.secondary)
             }
 
             Section {
                 Picker("While music plays, show", selection: $musicIndicator) {
                     ForEach(ClaudeMusicIndicator.allCases) { option in
-                        Text(LocalizedStringKey(option.rawValue)).tag(option)
+                        Text(option.label).tag(option)
                     }
                 }
             } header: {
                 Text("Closed notch")
             } footer: {
-                Text("With Clawd, he works in the spectrum's place and puts it back when a session completes. With the spinner, Clawd takes the whole island only to ask for permission or announce a completed session.")
+                Text("With the mascot, Clawd or Codex's ring works in the spectrum's place and puts it back when a task completes. With the status mark, the mascot takes the whole island only to ask for permission or announce a completed task.")
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Text("Adds hook entries to \(monitor.paths.settingsFile.path). Your other settings and hooks are kept, but the file is rewritten with sorted keys.")
-                Text("The original file is backed up to \(monitor.paths.backupDirectory.path) before each change. Turning this off removes only the entries added here.")
+                ForEach([claude, codex], id: \.agent) { monitor in
+                    Text("\(monitor.agent.displayName): adds hook entries to \(monitor.paths.settingsFile.path) and backs the file up to \(monitor.paths.backupDirectory.path) before each change. Your other settings and hooks are kept. Turning this off removes only the entries added here.")
+                }
+                Text("The notch shows the first line of each prompt and the command or file being worked on. These stay in memory and are never written to disk; tool output is never read.")
                 Text("With notch approvals off, hooks only report session activity and never approve or block anything. Hooks do nothing while this app is not running.")
-                Text("With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Claude's multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, Claude Code's normal permission prompt takes over. Deny rules still apply.")
+                Text("With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, the agent's normal permission prompt takes over. Deny rules still apply.")
             } header: {
                 Text("What this changes")
             }
             .foregroundStyle(.secondary)
         }
-        .navigationTitle("Claude Code")
+        .navigationTitle("Agent monitoring")
     }
 }

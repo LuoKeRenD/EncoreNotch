@@ -158,6 +158,8 @@ extension Defaults.Keys {
     // MARK: Claude Code
     static let claudeMonitorEnabled = Key<Bool>("claudeMonitorEnabled", default: false)
     static let claudeApprovalsEnabled = Key<Bool>("claudeApprovalsEnabled", default: false)
+    static let codexMonitorEnabled = Key<Bool>("codexMonitorEnabled", default: false)
+    static let codexApprovalsEnabled = Key<Bool>("codexApprovalsEnabled", default: false)
 
     // MARK: Fullscreen Media Detection
     static let hideNotchOption = Key<HideNotchOption>("hideNotchOption", default: .nowPlayingOnly)

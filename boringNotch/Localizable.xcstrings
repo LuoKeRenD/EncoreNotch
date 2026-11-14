@@ -23037,17 +23037,6 @@
         }
       }
     },
-    "Adds hook entries to %@. Your other settings and hooks are kept, but the file is rewritten with sorted keys." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会向 %@ 添加 hook 条目。你的其他设置和 hook 都会保留，但文件会按键名重新排序。"
-          }
-        }
-      }
-    },
     "Allow once" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23312,17 +23301,6 @@
         }
       }
     },
-    "Monitoring" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "监控"
-          }
-        }
-      }
-    },
     "Needs approval for %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23341,17 +23319,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要你操作"
-          }
-        }
-      }
-    },
-    "No active Claude Code sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有活跃的 Claude Code 会话"
           }
         }
       }
@@ -23605,17 +23572,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文本"
-          }
-        }
-      }
-    },
-    "The original file is backed up to %@ before each change. Turning this off removes only the entries added here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次修改前，原文件都会备份到 %@。关闭此功能时只会移除这里添加的条目。"
           }
         }
       }
@@ -23917,17 +23873,6 @@
         }
       }
     },
-    "Clawd" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clawd"
-          }
-        }
-      }
-    },
     "Clawd has a question" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23972,17 +23917,6 @@
         }
       }
     },
-    "Spinner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "星号 ✻"
-          }
-        }
-      }
-    },
     "While music plays, show" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23990,28 +23924,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放音乐时显示"
-          }
-        }
-      }
-    },
-    "With Clawd, he works in the spectrum's place and puts it back when a session completes. With the spinner, Clawd takes the whole island only to ask for permission or announce a completed session." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择 Clawd 时，它会在频谱的位置工作，会话完成后再把频谱放回去。选择星号时，Clawd 只在请求授权或宣布会话完成时占用整个灵动岛。"
-          }
-        }
-      }
-    },
-    "With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Claude's multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, Claude Code's normal permission prompt takes over. Deny rules still apply." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启刘海批准后，权限请求最多等待你 90 秒。灵动岛会略微变大来提醒你，点击它即可回答。Claude 的选择题也可以直接在那里作答。点击“允许一次”会执行显示的操作。如果没有回应，将转回 Claude Code 原有的授权流程。拒绝规则依然有效。"
           }
         }
       }
@@ -24078,6 +23990,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude 想问你"
+          }
+        }
+      }
+    },
+    "Agent monitoring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent 监控"
+          }
+        }
+      }
+    },
+    "No active agent sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有活跃的 Agent 会话"
+          }
+        }
+      }
+    },
+    "Show live Codex sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Codex 实时会话"
+          }
+        }
+      }
+    },
+    "Codex has a question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 有问题要问你"
+          }
+        }
+      }
+    },
+    "Codex needs permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 需要授权"
+          }
+        }
+      }
+    },
+    "Codex task complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 任务已完成"
+          }
+        }
+      }
+    },
+    "Mascot (Clawd or Codex's ring)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形象（Clawd 或 Codex 的圆圈）"
+          }
+        }
+      }
+    },
+    "Status mark (asterisk or dot)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态标记（星号或圆点）"
+          }
+        }
+      }
+    },
+    "With the mascot, Clawd or Codex's ring works in the spectrum's place and puts it back when a task completes. With the status mark, the mascot takes the whole island only to ask for permission or announce a completed task." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择形象时，Clawd 或 Codex 的圆圈会在频谱的位置工作，任务完成后再把频谱放回去。选择状态标记时，形象只在请求授权或宣布任务完成时占用整个灵动岛。"
+          }
+        }
+      }
+    },
+    "%@: adds hook entries to %@ and backs the file up to %@ before each change. Your other settings and hooks are kept. Turning this off removes only the entries added here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：会在 %2$@ 中加入钩子条目，每次修改前把原文件备份到 %3$@。你的其他设置和钩子都会保留，关闭时只删除这里加入的条目。"
+          }
+        }
+      }
+    },
+    "The notch shows the first line of each prompt and the command or file being worked on. These stay in memory and are never written to disk; tool output is never read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刘海会显示每条提示词的第一行，以及正在运行的命令或编辑的文件。这些只保存在内存里，不会写入文件；工具的输出不会被读取。"
+          }
+        }
+      }
+    },
+    "Answer in Codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Codex 里回答"
+          }
+        }
+      }
+    },
+    "Codex runs a new hook only after you trust it. After turning this on, open /hooks in Codex, or Settings > Hooks in the Codex app, and trust the EncoreNotch hooks. With notch approvals on, Codex's multiple-choice questions can be answered in the notch too: the question is skipped and the answer reaches Codex as the reason." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 只会运行你信任过的新钩子。开启后，请在 Codex 里输入 /hooks（Codex App 中是「设置 > Hooks」），信任 EncoreNotch 的钩子。开启刘海批准后，Codex 的选择题也可以在刘海里回答：Codex 那边的提问会被跳过，答案作为原因交给 Codex。"
+          }
+        }
+      }
+    },
+    "With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, the agent's normal permission prompt takes over. Deny rules still apply." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启刘海批准后，权限请求最多等待你 90 秒。灵动岛会略微变大来提醒你，点击它即可回答。选择题也可以直接在那里作答。点击“允许一次”会执行显示的操作。如果没有回应，将转回 Agent 原有的授权流程。拒绝规则依然有效。"
+          }
+        }
+      }
+    },
+    "Codex asks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 想问你"
+          }
+        }
+      }
+    },
+    "Agents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
           }
         }
       }

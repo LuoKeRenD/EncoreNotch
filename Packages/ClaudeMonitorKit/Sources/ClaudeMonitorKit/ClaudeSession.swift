@@ -18,12 +18,21 @@ public struct ClaudeSession: Identifiable, Equatable, Sendable {
     public var turnStartedAt: Date?
     public var lastActivity: Date
     public var runningSubagents: Int
+    /// The last turn ended because the user interrupted it, not because it finished.
+    public var lastTurnInterrupted = false
+    /// The first line of the latest prompt: what the agent was asked to do.
+    public var task: String?
+    /// The latest tool call, such as the command it runs or the file it edits.
+    public var action: String?
     var stateBeforeCompact: ClaudeSessionState?
 
-    public var projectName: String {
-        guard let cwd, !cwd.isEmpty else { return "Claude Code" }
+    /// The working folder's name, or `fallback` (the agent's name) without one.
+    public func projectName(or fallback: String) -> String {
+        guard let cwd, !cwd.isEmpty else { return fallback }
         return URL(fileURLWithPath: cwd).lastPathComponent
     }
+
+    public var projectName: String { projectName(or: AgentKind.claude.displayName) }
 
     /// What tells this session apart from others shown alongside it: its
     /// custom title, or for an untitled session sharing a project name, when
@@ -63,11 +72,22 @@ public enum SessionReducer {
         case "UserPromptSubmit":
             session.state = .working(tool: nil)
             session.turnStartedAt = event.timestamp
+            session.lastTurnInterrupted = false
+            session.task = event.prompt ?? session.task
+            session.action = nil
         case "PreToolUse":
-            session.state = .working(tool: event.toolName)
+            // A question tool waits for the user much like a permission prompt.
+            // Codex asks this way, with no PermissionRequest to follow.
+            if let tool = event.toolName, AgentKind.questionTools.contains(tool) {
+                session.state = .waitingForApproval(tool: tool)
+            } else {
+                session.state = .working(tool: event.toolName)
+            }
+            session.action = event.toolSummary
             session.turnStartedAt = session.turnStartedAt ?? event.timestamp
         case "PermissionRequest":
             session.state = .waitingForApproval(tool: event.toolName)
+            session.action = event.toolSummary ?? session.action
         case "PostToolUse", "PostToolUseFailure", "PermissionDenied":
             // A background task can report after the turn already ended.
             if session.turnStartedAt != nil {
@@ -77,6 +97,11 @@ public enum SessionReducer {
             applyNotification(event, to: &session)
         case "Stop":
             endTurn(&session, state: .waitingForInput)
+            session.lastTurnInterrupted = false
+        case "Interrupt":
+            // Codex: the user stopped the turn.
+            endTurn(&session, state: .waitingForInput)
+            session.lastTurnInterrupted = true
         case "StopFailure":
             endTurn(&session, state: .failed(reason: event.error))
         case "SubagentStart":
@@ -116,5 +141,7 @@ public enum SessionReducer {
         session.turnStartedAt = nil
         session.runningSubagents = 0
         session.stateBeforeCompact = nil
+        // The task stays, so a finished session still shows what it did.
+        session.action = nil
     }
 }

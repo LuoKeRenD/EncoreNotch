@@ -84,12 +84,40 @@ final class SessionReducerTests: XCTestCase {
         XCTAssertEqual(sessions["s"]?.runningSubagents, 0)
     }
 
-    func testDecodingIgnoresSensitiveFieldsAndRejectsTruncation() throws {
-        let json = #"{"session_id":"a","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"secret"},"prompt":"secret"}"#
+    func testDecodingKeepsOneLineSummariesAndNeverToolOutput() throws {
+        let json = #"{"session_id":"a","hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"npm test\nnpm run lint"},"tool_response":{"stdout":"secret output"},"prompt":"\n  Fix the login bug\nand more details"}"#
         let event = try XCTUnwrap(HookEvent(json: Data(json.utf8), timestamp: t0))
         XCTAssertEqual(event.toolName, "Bash")
-        XCTAssertFalse(String(describing: event).contains("secret"))
+        XCTAssertEqual(event.toolSummary, "npm test")
+        XCTAssertEqual(event.prompt, "Fix the login bug")
+        XCTAssertFalse(String(describing: event).contains("secret output"))
+        XCTAssertFalse(String(describing: event).contains("npm run lint"))
         XCTAssertNil(HookEvent(json: Data(json.dropLast(5).utf8), timestamp: t0))
+    }
+
+    func testSessionShowsTaskAndCurrentAction() {
+        SessionReducer.apply(HookEvent(sessionID: "s", name: "UserPromptSubmit", prompt: "Fix the login bug", timestamp: t0), to: &sessions)
+        SessionReducer.apply(HookEvent(sessionID: "s", name: "PreToolUse", toolName: "Edit", toolSummary: "Login.swift", timestamp: t0.addingTimeInterval(1)), to: &sessions)
+        XCTAssertEqual(sessions["s"]?.task, "Fix the login bug")
+        XCTAssertEqual(sessions["s"]?.action, "Login.swift")
+        SessionReducer.apply(HookEvent(sessionID: "s", name: "Stop", timestamp: t0.addingTimeInterval(2)), to: &sessions)
+        XCTAssertNil(sessions["s"]?.action)
+        XCTAssertEqual(sessions["s"]?.task, "Fix the login bug")
+    }
+
+    func testToolSummaries() {
+        XCTAssertEqual(ActivitySummary.tool("Bash", input: ["command": "git status"]), "git status")
+        XCTAssertEqual(ActivitySummary.tool("Bash", input: ["command": ["ls", "-la"]]), "ls -la")
+        XCTAssertEqual(ActivitySummary.tool("Edit", input: ["file_path": "/repo/Sources/App.swift"]), "App.swift")
+        XCTAssertEqual(ActivitySummary.tool("Grep", input: ["pattern": "TODO"]), "TODO")
+        XCTAssertEqual(ActivitySummary.tool("Agent", input: ["description": "Review the diff"]), "Review the diff")
+        XCTAssertEqual(
+            ActivitySummary.tool("apply_patch", input: ["command": "*** Begin Patch\n*** Update File: src/a.rs\n@@\n*** Add File: b.rs\n*** End Patch"]),
+            "a.rs, b.rs"
+        )
+        XCTAssertNil(ActivitySummary.tool("Bash", input: nil))
+        let long = String(repeating: "x", count: 300)
+        XCTAssertEqual(ActivitySummary.line(long)?.count, ActivitySummary.maxLength)
     }
 }
 

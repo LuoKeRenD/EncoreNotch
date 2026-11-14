@@ -4,6 +4,7 @@
 #
 # Usage: scripts/package.sh path/to/EncoreNotch.app [output-directory]
 # Set CODESIGN_IDENTITY to sign with something other than "Apple Development".
+# Set RELEASE_SUFFIX (for example "alpha.1") to name a pre-release package.
 set -euo pipefail
 
 app="${1:?Usage: scripts/package.sh path/to/EncoreNotch.app [output-directory]}"
@@ -15,6 +16,7 @@ identity="${CODESIGN_IDENTITY:-Apple Development}"
 codesign --verify --deep --strict "$app"
 
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+version="$version${RELEASE_SUFFIX:+-$RELEASE_SUFFIX}"
 dmg="$output/EncoreNotch-$version.dmg"
 source_archive="$output/EncoreNotch-$version-source.zip"
 
@@ -33,7 +35,14 @@ hdiutil create -quiet -volname "EncoreNotch $version" -srcfolder "$stage" -forma
 codesign --force --sign "$identity" --timestamp=none "$dmg"
 hdiutil verify -quiet "$dmg"
 
-git -C "$repo" archive --format=zip --prefix="EncoreNotch-$version/" -o "$source_archive" HEAD
+# Archive the working tree as built, committed or not, so the source always
+# matches the app. A temporary index leaves the real one untouched.
+export GIT_INDEX_FILE="$stage/source-index"
+git -C "$repo" read-tree HEAD
+git -C "$repo" add -A
+tree="$(git -C "$repo" write-tree)"
+unset GIT_INDEX_FILE
+git -C "$repo" archive --format=zip --prefix="EncoreNotch-$version/" -o "$source_archive" "$tree"
 
 echo "$dmg"
 echo "$source_archive"

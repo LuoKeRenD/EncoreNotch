@@ -17,6 +17,7 @@ public final class ClaudeMonitor: ObservableObject {
     @Published public private(set) var pendingApprovals: [ClaudeApprovalRequest] = []
 
     public let paths: ClaudeMonitorPaths
+    public var agent: AgentKind { paths.agent }
     private let installer: ClaudeHookInstaller
     private var spool: EventSpool?
     private var approvals: ApprovalQueue?
@@ -161,6 +162,8 @@ public final class ClaudeMonitor: ObservableObject {
 
     /// Names sessions that started before monitoring did, from their transcripts.
     private func lookUpMissingTitles() {
+        // Only Claude Code's transcript records renames this way.
+        guard agent == .claude else { return }
         for (id, session) in byID where session.title == nil && !titleLookups.contains(id) {
             guard let path = session.transcriptPath else { continue }
             titleLookups.insert(id)
@@ -185,7 +188,7 @@ public final class ClaudeMonitor: ObservableObject {
         switch event.name {
         case "PostToolUse", "PostToolUseFailure", "PermissionDenied":
             matchesTool = true
-        case "Stop", "StopFailure", "SessionEnd", "UserPromptSubmit":
+        case "Stop", "StopFailure", "SessionEnd", "UserPromptSubmit", "Interrupt":
             matchesTool = false
         default:
             return

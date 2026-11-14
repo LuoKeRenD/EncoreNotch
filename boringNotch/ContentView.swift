@@ -21,6 +21,7 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var claudeMonitor = ClaudeMonitor.app
+    @ObservedObject var codexMonitor = ClaudeMonitor.codex
     @ObservedObject var clawdStage = ClawdStage.shared
     @Default(.claudeMusicIndicator) var claudeMusicIndicator
     @State private var hoverTask: Task<Void, Never>?
@@ -69,13 +70,27 @@ struct ContentView: View {
         return true
     }
 
+    /// The agent the closed island shows: whichever most needs attention,
+    /// Claude Code when they tie.
+    private var displayedAgent: AgentKind {
+        clawdStage.phase(for: codexMonitor).priority > clawdStage.phase(for: claudeMonitor).priority ? .codex : .claude
+    }
+
+    private var displayedMonitor: ClaudeMonitor {
+        displayedAgent == .codex ? codexMonitor : claudeMonitor
+    }
+
     /// The state of the session most in need of attention.
     private var closedClaudeState: ClaudeSessionState {
-        claudeMonitor.sessions.first?.state ?? .waitingForInput
+        displayedMonitor.sessions.first?.state ?? .waitingForInput
     }
 
     private var clawdPhase: ClawdPhase {
-        clawdStage.phase(for: claudeMonitor)
+        clawdStage.phase(for: displayedMonitor)
+    }
+
+    private var pendingApprovalCount: Int {
+        claudeMonitor.pendingApprovals.count + codexMonitor.pendingApprovals.count
     }
 
     private var showsClosedClaudeIndicator: Bool {
@@ -96,6 +111,11 @@ struct ContentView: View {
         ClawdTiming.unit(forRowHeight: vm.effectiveClosedNotchHeight)
     }
 
+    /// The black gap the hardware notch sits in, as the music layout has it.
+    private var musicNotchGap: CGFloat {
+        vm.closedNotchSize.width - cornerRadiusInsets.closed.top
+    }
+
     private var clawdSpriteHeight: CGFloat {
         CGFloat(ClawdScript.rows) * clawdUnit
     }
@@ -103,7 +123,7 @@ struct ContentView: View {
 
     /// Requests in the Claude tab get a taller notch.
     private var wantsTallClaudeView: Bool {
-        vm.notchState == .open && coordinator.currentView == .claude && !claudeMonitor.pendingApprovals.isEmpty
+        vm.notchState == .open && coordinator.currentView == .claude && pendingApprovalCount > 0
     }
 
     private func updateOpenHeight() {
@@ -118,7 +138,7 @@ struct ContentView: View {
     /// The script for a slot-sized Clawd.
     private func clawdSlotScript(placesSpectrum: Bool) -> ClawdScript {
         switch clawdPhase {
-        case .attention: return .alert
+        case .attention(let question): return .alert(question: question)
         case .celebrating: return .celebrate(placesSpectrum ? .spectrum : .asterisk)
         case .working(typing: false): return .idle
         case .working, .none: return .typing
@@ -257,7 +277,7 @@ struct ContentView: View {
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environmentObject(vm)
-        .onChange(of: claudeMonitor.pendingApprovals.count) { previous, count in
+        .onChange(of: pendingApprovalCount) { previous, count in
             handleApprovalCountChange(from: previous, to: count)
         }
         .onChange(of: wantsTallClaudeView) { updateOpenHeight() }
@@ -312,8 +332,8 @@ struct ContentView: View {
                     Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                 }
 
-                if showsClawdCaption, let caption = clawdPhase.caption {
-                    ClawdCaption(caption)
+                if showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                    ClawdCaption(caption, agent: displayedAgent)
                 }
 
                 if showsClosedLyric {
@@ -364,53 +384,70 @@ struct ContentView: View {
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
     }
 
+    /// The closed island's slots match the music layout: artwork, gap, spectrum.
+    /// The mascot takes the artwork's place, mirroring where it sits in the
+    /// spectrum's slot, and the status mark takes the spectrum's place.
+    private struct ClosedSlots {
+        let side: CGFloat
+        let gap: CGFloat
+        /// How far the mascot's canvas is wider than a slot; it overhangs both sides evenly.
+        let overhang: CGFloat
+        static let spacing: CGFloat = 8
+        var width: CGFloat { side + Self.spacing + gap + Self.spacing + side }
+    }
+
+    private var closedSlots: ClosedSlots {
+        let side = max(0, vm.effectiveClosedNotchHeight - 12)
+        let canvas = CGFloat(ClawdScript.typing.slotColumns) * clawdUnit
+        return ClosedSlots(side: side, gap: musicNotchGap, overhang: max(0, canvas - side))
+    }
+
     @ViewBuilder
     func ClaudeClosedIndicator() -> some View {
-        let side = max(0, vm.effectiveClosedNotchHeight - 12)
-        let center = vm.closedNotchSize.width - 20
-        let leftSlot = CGFloat(ClawdScript.typing.slotColumns) * clawdUnit
-        HStack {
+        let slots = closedSlots
+        HStack(spacing: ClosedSlots.spacing) {
             if clawdPhase == .celebrating {
-                // Clawd runs across and takes the spinner with him.
-                ClawdSprite(script: .celebrate(.asterisk), unit: clawdUnit, slotWidth: side)
-                    .frame(width: leftSlot + 8 + center + 8 + side, height: clawdSpriteHeight)
+                // The mascot finishes and takes the status mark with it. The stage
+                // overhangs evenly so the mascot starts where it sat in its slot.
+                AgentMascot(agent: displayedAgent, script: .celebrate(.asterisk), unit: clawdUnit, slotWidth: slots.side + slots.overhang)
+                    .frame(width: slots.width + slots.overhang, height: clawdSpriteHeight)
+                    .frame(width: slots.width)
             } else {
                 let script = clawdSlotScript(placesSpectrum: false)
-                ClawdSprite(script: script, unit: clawdUnit)
+                AgentMascot(agent: displayedAgent, script: script, unit: clawdUnit)
                     .frame(width: CGFloat(script.slotColumns) * clawdUnit, height: clawdSpriteHeight)
+                    .frame(width: slots.side)
                 Rectangle()
                     .fill(.black)
-                    .frame(width: center)
-                ClaudeSpinner(state: closedClaudeState, size: 15)
-                    .frame(width: side, height: side)
+                    .frame(width: slots.gap)
+                AgentIndicator(agent: displayedAgent, state: closedClaudeState, size: 15)
+                    .frame(width: slots.side, height: slots.side)
             }
         }
         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
     }
 
-    /// Music is playing with the spinner chosen: Clawd takes the whole island to announce.
+    /// Music is playing with the status mark chosen: the mascot takes the whole island to announce.
     @ViewBuilder
     func ClawdWholeIsland() -> some View {
-        let side = max(0, vm.effectiveClosedNotchHeight - 12)
-        let center = vm.closedNotchSize.width - 20
-        let leftSlot = CGFloat(ClawdScript.alert.slotColumns) * clawdUnit
-        HStack {
+        let slots = closedSlots
+        HStack(spacing: ClosedSlots.spacing) {
             if clawdPhase == .celebrating {
-                // Clawd walks to the spinner, swaps it for the spectrum and carries it off.
-                let width = leftSlot + 8 + center + 8 + side
-                // The music layout this returns to: artwork, centre and spectrum slot.
-                let musicWidth = side + 8 + (vm.closedNotchSize.width - cornerRadiusInsets.closed.top) + 8 + side
+                // The mascot finishes, and the spectrum takes the status mark's place.
                 ZStack(alignment: .trailing) {
-                    ClawdPlacedSpectrum(prop: .swap, islandGrowth: width - musicWidth)
-                    ClawdSprite(script: .celebrate(.swap), unit: clawdUnit, slotWidth: side)
-                        .frame(width: width, height: clawdSpriteHeight)
+                    ClawdPlacedSpectrum(prop: .swap, islandGrowth: 0)
+                    AgentMascot(agent: displayedAgent, script: .celebrate(.swap), unit: clawdUnit, slotWidth: slots.side + slots.overhang)
+                        .frame(width: slots.width + slots.overhang, height: clawdSpriteHeight)
+                        .frame(width: slots.width)
                 }
             } else {
-                ClawdSprite(script: .enterThenAlert, unit: clawdUnit)
-                    .frame(width: leftSlot + 8 + center, height: clawdSpriteHeight)
+                let stage = slots.side + ClosedSlots.spacing + slots.gap
+                AgentMascot(agent: displayedAgent, script: .enterThenAlert(question: clawdPhase == .attention(question: true)), unit: clawdUnit)
+                    .frame(width: stage + slots.overhang, height: clawdSpriteHeight)
+                    .frame(width: stage)
                 // Waiting for an answer, so it holds still.
-                ClaudeSpinner(state: closedClaudeState, size: 15)
-                    .frame(width: side, height: side)
+                AgentIndicator(agent: displayedAgent, state: closedClaudeState, size: 15)
+                    .frame(width: slots.side, height: slots.side)
             }
         }
         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
@@ -424,7 +461,7 @@ struct ContentView: View {
     @ViewBuilder
     func ClawdPlacedSpectrum(prop: ClawdProp, islandGrowth: CGFloat) -> some View {
         let side = max(0, vm.effectiveClosedNotchHeight - 12)
-        if useMusicVisualizer, let delay = ClawdTiming.spectrumAppears(for: prop) {
+        if useMusicVisualizer, let delay = ClawdTiming.spectrumAppears(for: prop, agent: displayedAgent) {
             DelayedReveal(delay: delay) {
                 Rectangle()
                     .fill(
@@ -443,10 +480,14 @@ struct ContentView: View {
         }
     }
 
-    func ClawdCaption(_ text: String) -> some View {
+    /// Clawd's captions stay orange. Codex's match its mascot: yellow while
+    /// it waits for you, green once a task completes.
+    func ClawdCaption(_ text: String, agent: AgentKind) -> some View {
         Text(text)
             .font(.system(size: 12, weight: .semibold, design: .rounded))
-            .foregroundStyle(Color(red: 0.95, green: 0.62, blue: 0.48))
+            .foregroundStyle(agent == .codex
+                ? Color(nsColor: clawdPhase == .celebrating ? codexGreen : codexYellow)
+                : Color(red: 0.95, green: 0.62, blue: 0.48))
             .lineLimit(1)
             .frame(maxWidth: .infinity)
             .padding(.bottom, 6)
@@ -497,7 +538,7 @@ struct ContentView: View {
 
     @ViewBuilder
     func MusicLiveActivity() -> some View {
-        HStack {
+        HStack(spacing: ClosedSlots.spacing) {
             Image(nsImage: musicManager.albumArt)
                 .resizable()
                 .clipped()
@@ -574,11 +615,11 @@ struct ContentView: View {
                                 ClawdPlacedSpectrum(prop: .spectrum, islandGrowth: 0)
                             }
                             // Slightly wider than the slot; it overlaps the island's padding, not its width.
-                            ClawdSprite(script: script, unit: clawdUnit)
+                            AgentMascot(agent: displayedAgent, script: script, unit: clawdUnit)
                                 .frame(width: CGFloat(script.slotColumns) * clawdUnit, height: clawdSpriteHeight)
                         }
                     } else {
-                        ClaudeSpinner(state: closedClaudeState, size: 15)
+                        AgentIndicator(agent: displayedAgent, state: closedClaudeState, size: 15)
                     }
                 } else if useMusicVisualizer {
                     Rectangle()

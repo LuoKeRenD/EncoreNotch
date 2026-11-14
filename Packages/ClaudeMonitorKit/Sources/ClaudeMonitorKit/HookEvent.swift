@@ -1,7 +1,7 @@
 import Foundation
 
-/// A Claude Code lifecycle event. Only the fields the monitor displays are
-/// decoded, so prompts, tool input and tool output never reach memory here.
+/// A coding agent's lifecycle event. Only the fields the monitor displays are
+/// kept: a one-line summary of a prompt or tool call, never tool output.
 public struct HookEvent: Equatable, Sendable {
     public var sessionID: String
     public var name: String
@@ -11,6 +11,10 @@ public struct HookEvent: Equatable, Sendable {
     public var notificationType: String?
     public var error: String?
     public var sessionTitle: String?
+    /// The first line of the prompt, shortened, on UserPromptSubmit.
+    public var prompt: String?
+    /// A short description of the tool call, such as the command or file.
+    public var toolSummary: String?
     public var timestamp: Date
 
     public init(
@@ -22,6 +26,8 @@ public struct HookEvent: Equatable, Sendable {
         notificationType: String? = nil,
         error: String? = nil,
         sessionTitle: String? = nil,
+        prompt: String? = nil,
+        toolSummary: String? = nil,
         timestamp: Date
     ) {
         self.sessionID = sessionID
@@ -32,6 +38,8 @@ public struct HookEvent: Equatable, Sendable {
         self.notificationType = notificationType
         self.error = error
         self.sessionTitle = sessionTitle
+        self.prompt = prompt
+        self.toolSummary = toolSummary
         self.timestamp = timestamp
     }
 
@@ -49,6 +57,7 @@ public struct HookEvent: Equatable, Sendable {
     /// Returns nil for malformed or truncated payloads.
     public init?(json: Data, timestamp: Date) {
         guard let payload = try? JSONDecoder().decode(Payload.self, from: json) else { return nil }
+        let root = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any]
         self.init(
             sessionID: payload.session_id,
             name: payload.hook_event_name,
@@ -58,6 +67,8 @@ public struct HookEvent: Equatable, Sendable {
             notificationType: payload.notification_type,
             error: payload.error,
             sessionTitle: payload.session_title,
+            prompt: ActivitySummary.line(root?["prompt"] as? String),
+            toolSummary: ActivitySummary.tool(payload.tool_name, input: root?["tool_input"]),
             timestamp: timestamp
         )
     }

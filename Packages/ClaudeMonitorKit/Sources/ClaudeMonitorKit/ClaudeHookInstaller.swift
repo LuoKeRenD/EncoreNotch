@@ -1,6 +1,8 @@
 import Foundation
 
 public struct ClaudeMonitorPaths: Equatable, Sendable {
+    public let agent: AgentKind
+    /// Where the agent reads hooks: Claude Code's settings.json or Codex's hooks.json.
     public let settingsFile: URL
     public let hookScript: URL
     public let spoolDirectory: URL
@@ -10,24 +12,50 @@ public struct ClaudeMonitorPaths: Equatable, Sendable {
     public let approvalDirectory: URL
 
     public init(claudeConfigDirectory: URL, supportDirectory: URL) {
-        settingsFile = claudeConfigDirectory.appendingPathComponent("settings.json")
-        hookScript = supportDirectory.appendingPathComponent("claude-hook.sh")
-        approvalScript = supportDirectory.appendingPathComponent("claude-approval-hook.sh")
-        approvalDirectory = supportDirectory.appendingPathComponent("claude-approvals", isDirectory: true)
-        spoolDirectory = supportDirectory.appendingPathComponent("claude-events", isDirectory: true)
-        pidFile = supportDirectory.appendingPathComponent("monitor.pid")
-        backupDirectory = supportDirectory.appendingPathComponent("settings-backups", isDirectory: true)
+        self.init(agent: .claude, configDirectory: claudeConfigDirectory, supportDirectory: supportDirectory)
+    }
+
+    /// Each agent gets its own scripts, folders and pid file, so the two
+    /// monitors start and stop independently.
+    public init(agent: AgentKind, configDirectory: URL, supportDirectory: URL) {
+        self.agent = agent
+        switch agent {
+        case .claude:
+            settingsFile = configDirectory.appendingPathComponent("settings.json")
+            hookScript = supportDirectory.appendingPathComponent("claude-hook.sh")
+            approvalScript = supportDirectory.appendingPathComponent("claude-approval-hook.sh")
+            approvalDirectory = supportDirectory.appendingPathComponent("claude-approvals", isDirectory: true)
+            spoolDirectory = supportDirectory.appendingPathComponent("claude-events", isDirectory: true)
+            pidFile = supportDirectory.appendingPathComponent("monitor.pid")
+            backupDirectory = supportDirectory.appendingPathComponent("settings-backups", isDirectory: true)
+        case .codex:
+            settingsFile = configDirectory.appendingPathComponent("hooks.json")
+            hookScript = supportDirectory.appendingPathComponent("codex-hook.sh")
+            approvalScript = supportDirectory.appendingPathComponent("codex-approval-hook.sh")
+            approvalDirectory = supportDirectory.appendingPathComponent("codex-approvals", isDirectory: true)
+            spoolDirectory = supportDirectory.appendingPathComponent("codex-events", isDirectory: true)
+            pidFile = supportDirectory.appendingPathComponent("codex-monitor.pid")
+            backupDirectory = supportDirectory.appendingPathComponent("codex-hooks-backups", isDirectory: true)
+        }
     }
 
     public static func standard(
         appSupportName: String,
+        agent: AgentKind = .claude,
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> ClaudeMonitorPaths {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        let config = environment["CLAUDE_CONFIG_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
-            ?? home.appendingPathComponent(".claude", isDirectory: true)
         let support = home.appendingPathComponent("Library/Application Support/\(appSupportName)", isDirectory: true)
-        return ClaudeMonitorPaths(claudeConfigDirectory: config, supportDirectory: support)
+        let config: URL
+        switch agent {
+        case .claude:
+            config = environment["CLAUDE_CONFIG_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? home.appendingPathComponent(".claude", isDirectory: true)
+        case .codex:
+            config = environment["CODEX_HOME"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? home.appendingPathComponent(".codex", isDirectory: true)
+        }
+        return ClaudeMonitorPaths(agent: agent, configDirectory: config, supportDirectory: support)
     }
 }
 
@@ -37,12 +65,12 @@ public enum ClaudeHookInstallerError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .malformedSettings(let detail):
-            return "Claude settings were left unchanged because they could not be read: \(detail)"
+            return "The hook settings were left unchanged because they could not be read: \(detail)"
         }
     }
 }
 
-/// Adds and removes this app's hook entries in Claude Code's settings.
+/// Adds and removes this app's hook entries in Claude Code's settings or Codex's hooks.json.
 /// Other settings and other hooks are preserved, and the original file is
 /// backed up before any change. Malformed settings are never rewritten.
 public struct ClaudeHookInstaller: Sendable {
@@ -51,6 +79,21 @@ public struct ClaudeHookInstaller: Sendable {
         "PostToolUseFailure", "PermissionDenied", "Notification", "Stop", "StopFailure",
         "SubagentStart", "SubagentStop", "PreCompact", "PostCompact", "SessionEnd",
     ]
+
+    /// From Codex's hooks documentation. Codex has no Notification or failure
+    /// events, and adds Interrupt for a turn the user stops.
+    public static let codexEvents = [
+        "SessionStart", "UserPromptSubmit", "PreToolUse", "PermissionRequest", "PostToolUse",
+        "Stop", "SubagentStart", "SubagentStop", "PreCompact", "PostCompact", "SessionEnd",
+        "Interrupt",
+    ]
+
+    var events: [String] { paths.agent == .codex ? Self.codexEvents : Self.events }
+
+    static let codexQuestionMatcher = "^request_user_input$"
+
+    /// Codex caps SessionEnd and Interrupt hooks at three seconds.
+    var hookTimeout: Int { paths.agent == .codex ? 3 : 5 }
 
     /// Payloads above this size are cut off and then dropped as invalid JSON.
     static let maxPayloadBytes = 1_048_576
@@ -79,12 +122,12 @@ public struct ClaudeHookInstaller: Sendable {
         var root = try readSettings()
         var hooks = try hooksObject(in: root)
 
-        for event in Self.events {
+        for event in events {
             guard var groups = hooks[event] as? [[String: Any]] ?? (hooks[event] == nil ? [] : nil) else {
                 throw ClaudeHookInstallerError.malformedSettings("hooks.\(event) is not a list")
             }
             if !groups.contains(where: { containsHandler($0, command: hookCommand) }) {
-                groups.append(["hooks": [["type": "command", "command": hookCommand, "timeout": 5] as [String: Any]]])
+                groups.append(["hooks": [["type": "command", "command": hookCommand, "timeout": hookTimeout] as [String: Any]]])
             }
             hooks[event] = groups
         }
@@ -104,6 +147,26 @@ public struct ClaudeHookInstaller: Sendable {
             permissionGroups = permissionGroups.compactMap { removingHandler($0, command: approvalCommand) }
         }
         hooks["PermissionRequest"] = permissionGroups
+
+        // Codex asks questions through a tool and has no PermissionRequest for
+        // them, so the approval hook also waits before that tool runs.
+        if var questionGroups = hooks["PreToolUse"] as? [[String: Any]] {
+            if approvals && paths.agent == .codex {
+                if !questionGroups.contains(where: { containsHandler($0, command: approvalCommand) }) {
+                    questionGroups.append([
+                        "matcher": Self.codexQuestionMatcher,
+                        "hooks": [[
+                            "type": "command",
+                            "command": approvalCommand,
+                            "timeout": approvalWaitSeconds + 10,
+                        ] as [String: Any]],
+                    ])
+                }
+            } else {
+                questionGroups = questionGroups.compactMap { removingHandler($0, command: approvalCommand) }
+            }
+            hooks["PreToolUse"] = questionGroups
+        }
 
         root["hooks"] = hooks
         try writeSettings(root)
@@ -279,7 +342,7 @@ public struct ClaudeHookInstaller: Sendable {
     var hookScript: String {
         """
         #!/bin/sh
-        # EncoreNotch Claude Code monitor. Records events for the local app only.
+        # EncoreNotch \(paths.agent.displayName) monitor. Records events for the local app only.
         spool=\(Self.shellQuoted(paths.spoolDirectory.path))
         pidfile=\(Self.shellQuoted(paths.pidFile.path))
         pid=$(cat "$pidfile" 2>/dev/null)
