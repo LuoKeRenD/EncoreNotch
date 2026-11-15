@@ -1,8 +1,9 @@
 # EncoreNotch
 
 <div align="center">
-  <img src="assets/icon.png" width="280" alt="应用图标">
+  <img src="assets/icon.png" width="240" alt="应用图标">
 </div>
+
 
 把 MacBook 的刘海变成一座「灵动岛」：显示正在播放的音乐和同步歌词，暂存拖进来的文件，并实时显示 Claude Code 和 Codex 的会话，还能直接在刘海里批准权限请求、回答它们的选择题。
 
@@ -17,10 +18,13 @@
 - 刘海里显示上一句、当前句和下一句；也可以在收起的刘海下方显示当前这一句。
 - 点击歌词跳转到对应位置；歌词偏移可以整体调整，也可以每首歌单独调整。
 
-![音乐控制演示](assets/MusicCtrlDemo.gif)
+![音乐控制演示](assets/MediaCtrlDemo.gif)
 
 - 歌词窗口使用 [Apple Music-like Lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics) 渲染，带专辑封面背景和播放控制。
+
 - 自动找不到时，可以手动搜索、粘贴或导入歌词。
+
+    ![Agent监控演示](assets/LyricsWindowDemo.gif)
 
 ### 暂存架
 
@@ -28,10 +32,19 @@
 
 ### Agent 监控：Claude Code 与 Codex
 - 显示正在运行的 Claude Code 和 Codex 会话、它们的状态、当前在运行的命令或编辑的文件，以及你交给它的任务。两者都默认关闭，在设置的「Agent 监控」里分别开启。
+
 - **Claude Code**：收起的刘海里，Clawd 会在 Claude 工作时敲键盘。需要授权或有问题要问时，岛会变大、闪黄色轮廓，Clawd 带着「!」蹦跳；会话完成时闪绿色轮廓，Clawd 跳一下、挥挥手再离开。
+
+    ![Agent监控演示](assets/ClawdMonitorDemo.gif)
+
 - **Codex**（alpha，尚未经过大量实机测试）：Codex 显示为六瓣花朵里的「>_」，工作时花瓣慢慢旋转、光标闪烁；需要批准或提问时全部变黄、花瓣停住，「_」与「!」或「?」交替；任务完成时变成绿色圆圈和对号，然后消失。你在 Codex 里中途打断的任务不会播放完成动画。
+
+    ![Agent监控演示](assets/CodexMonitorDemo.gif)
+
 - 两个 Agent 同时有动静时，岛上优先显示更需要你处理的那一个。
+
 - 播放音乐时，可以选择在频谱的位置显示形象（Clawd 或 Codex 的花朵），还是状态标记（星号 ✻ 或圆点）。
+
 - 开启「在刘海中批准权限请求」后，可以点击岛直接允许或拒绝请求，也能回答选择题。90 秒内没有回应时，会交回 Agent 自己的授权流程。
   - Codex 没有让外部程序填写答案的接口：在刘海里回答 Codex 的选择题时，Codex 那边的提问会被跳过，你的答案作为原因交给 Codex。需要自由输入或标记为敏感的问题，仍由 Codex 自己提问。
 
@@ -42,8 +55,6 @@
 - 会话列表会显示提示词的第一行，以及正在运行的命令或编辑的文件名，只保存在内存里，不写入文件；工具的输出不会被读取。
 - 会话在 App 启动前就已经开始时，会从它的对话记录里读出你给会话起的名字，只解析改名那一行。
 - 开启刘海批准后，待批准的命令或工具参数会显示在刘海里，选择题会显示题目和选项。
-
-![Agent监控演示](assets/ClaudeMonitorDemo.gif)
 
 ### 界面语言
 
