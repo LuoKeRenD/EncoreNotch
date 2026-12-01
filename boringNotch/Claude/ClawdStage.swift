@@ -18,8 +18,8 @@ enum ClaudeMusicIndicator: String, CaseIterable, Identifiable, Defaults.Serializ
 
     var label: LocalizedStringKey {
         switch self {
-        case .clawd: return "Mascot (Clawd or Codex's ring)"
-        case .spinner: return "Status mark (asterisk or dot)"
+        case .clawd: return "Icon"
+        case .spinner: return "Mark"
         }
     }
 }

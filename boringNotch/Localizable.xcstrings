@@ -2689,6 +2689,17 @@
         }
       }
     },
+    "Answer in Antigravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回 Antigravity 回答"
+          }
+        }
+      }
+    },
     "Answer in Codex" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2711,8 +2722,30 @@
         }
       }
     },
+    "Answer multiple-choice questions from the notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在刘海中回答选择题"
+          }
+        }
+      }
+    },
     "Antigravity" : {
 
+    },
+    "Antigravity asks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 想问你"
+          }
+        }
+      }
     },
     "Antigravity has a question" : {
       "extractionState" : "manual",
@@ -5689,6 +5722,17 @@
         }
       }
     },
+    "Closed notch lyrics display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起Notch时歌词显示"
+          }
+        }
+      }
+    },
     "Codex" : {
 
     },
@@ -6076,6 +6120,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直接连接 Spotify 应用。"
+          }
+        }
+      }
+    },
+    "Connects to the QQ Music app and ignores other media sources." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定向连接 QQ 音乐客户端，不受浏览器视频等其他媒体源干扰。"
           }
         }
       }
@@ -7612,6 +7667,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在非内建屏（外接显示器）上显示悬浮灵动岛，内建屏幕仍保持标准刘海样式。"
+          }
+        }
+      }
+    },
+    "Displays lyrics, captions, and song info inside the pill instead of expanding vertically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将歌词、Agent 提示文字和切歌信息直接显示在灵动岛中间，无需垂直展开。"
           }
         }
       }
@@ -11064,6 +11130,9 @@
         }
       }
     },
+    "Hide translation" : {
+
+    },
     "Hierarchical" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -14124,6 +14193,17 @@
         }
       }
     },
+    "Monitors Antigravity sessions via ~/.gemini/config/hooks.json. Only ask_question multiple-choice prompts are intercepted so Antigravity's Auto-approval mode is never disrupted; passing or timing out opens Antigravity's normal prompt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 ~/.gemini/config/hooks.json 监控 Antigravity 会话。仅拦截 ask_question 选择题，不会干扰 Antigravity 的自动审批模式；超时或交回原端时会正常弹出 Antigravity 的原生问答框。"
+          }
+        }
+      }
+    },
     "Monitors Antigravity sessions via global lifecycle hooks in ~/.gemini/config/hooks.json. Hooks only record session activity and never block or approve tool calls." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16445,6 +16525,17 @@
         }
       }
     },
+    "Original" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原文"
+          }
+        }
+      }
+    },
     "Paste" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16909,6 +17000,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Progress bar style"
+          }
+        }
+      }
+    },
+    "QQ Music" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QQ 音乐"
           }
         }
       }
@@ -19779,6 +19881,17 @@
         }
       }
     },
+    "Show lyrics & alerts in island center" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在灵动岛中间显示歌词与提示"
+          }
+        }
+      }
+    },
     "Show lyrics below artist name" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20816,16 +20929,19 @@
         }
       }
     },
-    "Show the current line below the closed notch" : {
+    "Show the current line in the closed notch" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在收起的刘海下方显示当前歌词"
+            "value" : "在收起Notch时显示当前歌词"
           }
         }
       }
+    },
+    "Show translation" : {
+
     },
     "Shuffle" : {
       "extractionState" : "manual",
@@ -22343,6 +22459,17 @@
         }
       }
     },
+    "Translation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译"
+          }
+        }
+      }
+    },
     "Uninstall" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23054,6 +23181,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 macOS 系统强调色"
+          }
+        }
+      }
+    },
+    "Used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选用"
           }
         }
       }
@@ -24379,68 +24517,27 @@
         }
       }
     },
-    "QQ Music" : {
+    "译" : {
+
+    },
+    "Icon" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QQ 音乐"
+            "value" : "图标"
           }
         }
       }
     },
-    "Connects to the QQ Music app and ignores other media sources." : {
+    "Mark" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "定向连接 QQ 音乐客户端，不受浏览器视频等其他媒体源干扰。"
-          }
-        }
-      }
-    },
-    "Antigravity asks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antigravity 想问你"
-          }
-        }
-      }
-    },
-    "Answer in Antigravity" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回 Antigravity 回答"
-          }
-        }
-      }
-    },
-    "Answer multiple-choice questions from the notch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在刘海中回答选择题"
-          }
-        }
-      }
-    },
-    "Monitors Antigravity sessions via ~/.gemini/config/hooks.json. Only ask_question multiple-choice prompts are intercepted so Antigravity's Auto-approval mode is never disrupted; passing or timing out opens Antigravity's normal prompt." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过 ~/.gemini/config/hooks.json 监控 Antigravity 会话。仅拦截 ask_question 选择题，不会干扰 Antigravity 的自动审批模式；超时或交回原端时会正常弹出 Antigravity 的原生问答框。"
+            "value" : "记号"
           }
         }
       }

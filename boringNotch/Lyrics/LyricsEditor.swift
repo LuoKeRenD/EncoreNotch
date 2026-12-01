@@ -60,6 +60,7 @@ private struct LyricsEditorView: View {
     @State private var isSearching = false
     @State private var searchFailed = false
     @State private var pastedText = ""
+    @State private var appliedResultID: String?
 
     private let provider = CompositeLyricsProvider()
 
@@ -161,9 +162,10 @@ private struct LyricsEditorView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(width: 36)
-            Button("Use") {
-                use(result.lyrics)
+            Button(appliedResultID == result.id ? "Used" : "Use") {
+                use(result.lyrics, resultID: result.id)
             }
+            .disabled(appliedResultID == result.id)
         }
     }
 
@@ -180,7 +182,9 @@ private struct LyricsEditorView: View {
                 Button("Import File…", action: importFile)
                 Spacer()
                 Button("Save") {
-                    if let parsed = Lyrics(userText: pastedText) { use(parsed) }
+                    if let parsed = Lyrics(userText: pastedText) {
+                        use(parsed, closeWindow: true)
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(pastedText.isBlank || lyrics.currentTrack == nil)
@@ -212,11 +216,35 @@ private struct LyricsEditorView: View {
         results = []
         hasSearched = false
         searchFailed = false
+        appliedResultID = nil
+        pastedText = Self.exportText(from: lyrics.status)
     }
 
-    private func use(_ chosen: Lyrics) {
+    private func use(_ chosen: Lyrics, resultID: String? = nil, closeWindow: Bool = false) {
         lyrics.saveUserLyrics(chosen)
-        LyricsEditorWindowController.shared.close()
+        appliedResultID = resultID
+        pastedText = Self.exportText(from: .loaded(chosen))
+        if closeWindow {
+            LyricsEditorWindowController.shared.close()
+        }
+    }
+
+    private static func exportText(from status: LyricsController.Status) -> String {
+        guard case .loaded(let loaded) = status else { return "" }
+        switch loaded {
+        case .synced(let lines):
+            return lines.map { line in
+                let totalCentiseconds = Int((max(0, line.start) * 100).rounded())
+                let minutes = totalCentiseconds / 6000
+                let seconds = (totalCentiseconds % 6000) / 100
+                let centiseconds = totalCentiseconds % 100
+                return String(format: "[%02d:%02d.%02d]%@", minutes, seconds, centiseconds, line.text)
+            }.joined(separator: "\n")
+        case .plain(let text):
+            return text
+        case .instrumental:
+            return ""
+        }
     }
 
     private func runSearch() {

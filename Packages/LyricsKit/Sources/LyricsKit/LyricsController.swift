@@ -21,6 +21,7 @@ public final class LyricsController: ObservableObject {
     /// The track being followed, with the most complete metadata seen so far.
     @Published public private(set) var currentTrack: TrackQuery?
     @Published public private(set) var hasUserLyrics = false
+    @Published public private(set) var isTranslating = false
 
     public static let offsetRange: ClosedRange<TimeInterval> = -5...5
     private static let globalOffsetKey = "lyricsGlobalOffset"
@@ -34,6 +35,8 @@ public final class LyricsController: ObservableObject {
     private var trackKey: String?
     private let userStore: UserLyricsStore?
     private var loadTask: Task<Void, Never>?
+    private var translateTask: Task<Void, Never>?
+    private let translator = LyricsTranslator()
     private var lastSample: (position: TimeInterval, stamp: Date, rate: Double, isPlaying: Bool)?
     private var seekHold: (position: TimeInterval, until: TimeInterval)?
 
@@ -94,6 +97,8 @@ public final class LyricsController: ObservableObject {
         currentTrack = query
         hasUserLyrics = false
         loadTask?.cancel()
+        translateTask?.cancel()
+        isTranslating = false
         clock = PlaybackClock()
         lastSample = nil
         seekHold = nil
@@ -136,6 +141,8 @@ public final class LyricsController: ObservableObject {
     public func saveUserLyrics(_ lyrics: Lyrics) {
         guard let trackKey else { return }
         loadTask?.cancel()
+        translateTask?.cancel()
+        isTranslating = false
         userStore?.save(lyrics, forTrackKey: trackKey)
         hasUserLyrics = true
         status = .loaded(lyrics)
@@ -147,8 +154,38 @@ public final class LyricsController: ObservableObject {
         userStore?.remove(forTrackKey: trackKey)
         hasUserLyrics = false
         loadTask?.cancel()
+        translateTask?.cancel()
+        isTranslating = false
         status = .loading
         loadTask = Task { [weak self] in await self?.load() }
+    }
+
+    /// Translates the currently loaded synced lyrics on demand if they do not
+    /// already include translations from the lyric provider.
+    public func translateCurrentLyricsIfNeeded(targetLanguage: String = "zh-CN") {
+        guard let expectedTrackKey = trackKey,
+              case .loaded(.synced(let lines)) = status,
+              !Lyrics.synced(lines).hasTranslation,
+              !isTranslating
+        else { return }
+
+        translateTask?.cancel()
+        isTranslating = true
+        let translator = self.translator
+        translateTask = Task { [weak self] in
+            defer {
+                Task { @MainActor [weak self] in
+                    if self?.trackKey == expectedTrackKey {
+                        self?.isTranslating = false
+                    }
+                }
+            }
+            guard let translated = try? await translator.translate(lines, targetLanguage: targetLanguage),
+                  !Task.isCancelled
+            else { return }
+            guard let self, self.trackKey == expectedTrackKey else { return }
+            self.status = .loaded(.synced(translated))
+        }
     }
 
     /// Feeds a player sample into the clock. Updates that only changed

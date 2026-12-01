@@ -7,7 +7,7 @@ public enum AMLLPayload {
 
     /// AMLL throws on negative times or an end before a start, so every value
     /// here is clamped. Timed gaps are dropped because AMLL draws its own.
-    public static func lines(from lines: [LyricLine]) -> [[String: Any]] {
+    public static func lines(from lines: [LyricLine], includeTranslation: Bool = true) -> [[String: Any]] {
         lines.enumerated().compactMap { index, line in
             guard !line.text.isEmpty else { return nil }
 
@@ -25,7 +25,7 @@ public enum AMLLPayload {
 
             return [
                 "words": words,
-                "translatedLyric": "",
+                "translatedLyric": includeTranslation ? (line.translation ?? "") : "",
                 "romanLyric": "",
                 "startTime": start * 1000,
                 "endTime": end * 1000,

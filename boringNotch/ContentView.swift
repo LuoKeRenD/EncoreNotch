@@ -42,6 +42,7 @@ struct ContentView: View {
     @Default(.showLyricsInClosedNotch) var closedLyricsEnabled
     @Default(.externalDisplayStyle) var externalDisplayStyle
     @Default(.dynamicIslandTopMargin) var dynamicIslandTopMargin
+    @Default(.dynamicIslandInlineCenter) var dynamicIslandInlineCenter
     @ObservedObject var lyrics = LyricsController.app
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -63,10 +64,32 @@ struct ContentView: View {
         isDynamicIslandMode ? max(0, dynamicIslandTopMargin) : 0
     }
 
+    private var usesInlineCenterContent: Bool {
+        isDynamicIslandMode && dynamicIslandInlineCenter
+    }
+
+    private var showsStandardSneakPeek: Bool {
+        coordinator.sneakPeek.show
+            && coordinator.sneakPeek.type == .music
+            && vm.notchState == .closed
+            && !vm.hideOnClosed
+            && Defaults[.sneakPeekStyles] == .standard
+    }
+
+    private var showsBottomClawdCaption: Bool {
+        showsClawdCaption && !usesInlineCenterContent
+    }
+
+    private var showsBottomClosedLyric: Bool {
+        showsClosedLyric && !usesInlineCenterContent
+    }
+
+    private var showsBottomStandardSneakPeek: Bool {
+        showsStandardSneakPeek && !usesInlineCenterContent
+    }
+
     private var isClosedVerticallyExpanded: Bool {
-        showsClawdCaption
-            || showsClosedLyric
-            || (coordinator.sneakPeek.show && coordinator.sneakPeek.type == .music && vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard)
+        showsBottomClawdCaption || showsBottomClosedLyric || showsBottomStandardSneakPeek
     }
 
     private var currentPillCornerRadius: CGFloat {
@@ -102,9 +125,19 @@ struct ContentView: View {
         isDynamicIslandMode ? AnyShape(currentPillShape) : AnyShape(currentNotchShape)
     }
 
+    /// Keeps paused music visible on the island for `waitInterval` (default 5s)
+    /// when no coding agent needs the island; if an agent is active, yield immediately.
+    private var showsPausedMusicLinger: Bool {
+        !musicManager.isPlaying && !musicManager.isPlayerIdle && clawdPhase == .none
+    }
+
+    private var showsClosedMusicActivity: Bool {
+        musicManager.isPlaying || showsPausedMusicLinger
+    }
+
     private var showsClosedLyric: Bool {
         guard !showsClawdCaption, lyricsEnabled, closedLyricsEnabled, vm.notchState == .closed, !vm.hideOnClosed,
-              !coordinator.sneakPeek.show, musicManager.isPlaying || !musicManager.isPlayerIdle,
+              !coordinator.sneakPeek.show, showsClosedMusicActivity,
               case .loaded(.synced) = lyrics.status
         else { return false }
         return true
@@ -324,6 +357,19 @@ struct ContentView: View {
                     }
                     .sensoryFeedback(.alignment, trigger: haptics)
                     .contextMenu {
+                        if lyricsEnabled && (musicManager.isPlaying || !musicManager.isPlayerIdle) {
+                            Button("Edit Lyrics…") {
+                                DispatchQueue.main.async {
+                                    LyricsEditorWindowController.shared.show()
+                                }
+                            }
+                            if lyrics.hasUserLyrics {
+                                Button("Remove My Lyrics") {
+                                    lyrics.removeUserLyrics()
+                                }
+                            }
+                            Divider()
+                        }
                         Button("Settings") {
                             DispatchQueue.main.async {
                                 SettingsWindowController.shared.showWindow()
@@ -389,7 +435,7 @@ struct ContentView: View {
     func NotchLayout() -> some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading) {
-                if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && showsClosedMusicActivity && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                     if clawdTakesWholeIsland {
                         ClawdWholeIsland()
                     } else {
@@ -407,31 +453,31 @@ struct ContentView: View {
                     Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                 }
 
-                if showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                if showsBottomClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
                     ClawdCaption(caption, agent: displayedAgent)
                 }
 
-                if showsClosedLyric {
+                if showsBottomClosedLyric {
                     ClosedNotchLyricLine()
                         .padding(.horizontal, 10)
                         .padding(.bottom, 6)
+                        .opacity(musicManager.isPlaying ? 1 : 0.45)
+                        .animation(.easeInOut(duration: 0.25), value: musicManager.isPlaying)
                 }
 
                 // Old sneak peek music
-                if coordinator.sneakPeek.show && coordinator.sneakPeek.type == .music {
-                    if vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard {
-                        HStack(alignment: .center) {
-                            Image(systemName: "music.note")
-                            GeometryReader { geo in
-                                MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName),  textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, minDuration: 1, frameWidth: geo.size.width)
-                            }
+                if showsBottomStandardSneakPeek {
+                    HStack(alignment: .center) {
+                        Image(systemName: "music.note")
+                        GeometryReader { geo in
+                            MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName),  textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, minDuration: 1, frameWidth: geo.size.width)
                         }
-                        .foregroundStyle(.gray)
-                        .padding(.bottom, 10)
                     }
+                    .foregroundStyle(.gray)
+                    .padding(.bottom, 10)
                 }
               }
-              .conditionalModifier(showsClawdCaption || showsClosedLyric || (coordinator.sneakPeek.show && (coordinator.sneakPeek.type == .music) && vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard)) { view in
+              .conditionalModifier(isClosedVerticallyExpanded) { view in
                   view
                       .fixedSize()
               }
@@ -484,9 +530,15 @@ struct ContentView: View {
             if clawdPhase == .celebrating {
                 // The mascot finishes and takes the status mark with it. The stage
                 // overhangs evenly so the mascot starts where it sat in its slot.
-                AgentMascot(agent: displayedAgent, script: .celebrate(.asterisk), unit: clawdUnit, slotWidth: slots.side + slots.overhang)
-                    .frame(width: slots.width + slots.overhang, height: clawdSpriteHeight)
-                    .frame(width: slots.width)
+                ZStack {
+                    AgentMascot(agent: displayedAgent, script: .celebrate(.asterisk), unit: clawdUnit, slotWidth: slots.side + slots.overhang)
+                        .frame(width: slots.width + slots.overhang, height: clawdSpriteHeight)
+                        .frame(width: slots.width)
+                    if usesInlineCenterContent, showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                        InlineClawdCaption(caption, agent: displayedAgent)
+                            .frame(width: slots.gap)
+                    }
+                }
             } else {
                 let script = clawdSlotScript(placesSpectrum: false)
                 AgentMascot(agent: displayedAgent, script: script, unit: clawdUnit)
@@ -495,6 +547,11 @@ struct ContentView: View {
                 Rectangle()
                     .fill(.black)
                     .frame(width: slots.gap)
+                    .overlay {
+                        if usesInlineCenterContent, showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                            InlineClawdCaption(caption, agent: displayedAgent)
+                        }
+                    }
                 AgentIndicator(agent: displayedAgent, state: closedClaudeState, size: 15)
                     .frame(width: slots.side, height: slots.side)
             }
@@ -514,12 +571,23 @@ struct ContentView: View {
                     AgentMascot(agent: displayedAgent, script: .celebrate(.swap), unit: clawdUnit, slotWidth: slots.side + slots.overhang)
                         .frame(width: slots.width + slots.overhang, height: clawdSpriteHeight)
                         .frame(width: slots.width)
+                    if usesInlineCenterContent, showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                        InlineClawdCaption(caption, agent: displayedAgent)
+                            .frame(width: slots.gap)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
                 }
             } else {
                 let stage = slots.side + ClosedSlots.spacing + slots.gap
-                AgentMascot(agent: displayedAgent, script: .enterThenAlert(question: clawdPhase == .attention(question: true)), unit: clawdUnit)
-                    .frame(width: stage + slots.overhang, height: clawdSpriteHeight)
-                    .frame(width: stage)
+                ZStack(alignment: .trailing) {
+                    AgentMascot(agent: displayedAgent, script: .enterThenAlert(question: clawdPhase == .attention(question: true)), unit: clawdUnit)
+                        .frame(width: stage + slots.overhang, height: clawdSpriteHeight)
+                        .frame(width: stage)
+                    if usesInlineCenterContent, showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                        InlineClawdCaption(caption, agent: displayedAgent)
+                            .frame(width: slots.gap)
+                    }
+                }
                 // Waiting for an answer, so it holds still.
                 AgentIndicator(agent: displayedAgent, state: closedClaudeState, size: 15)
                     .frame(width: slots.side, height: slots.side)
@@ -566,6 +634,20 @@ struct ContentView: View {
             .lineLimit(1)
             .frame(maxWidth: .infinity)
             .padding(.bottom, 6)
+            .transition(.opacity)
+    }
+
+    /// Compact centered caption rendered inside the Dynamic Island pill without vertical expansion.
+    func InlineClawdCaption(_ text: String, agent: AgentKind) -> some View {
+        Text(text)
+            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+            .foregroundStyle(agent == .claude
+                ? Color(red: 0.95, green: 0.62, blue: 0.48)
+                : Color(nsColor: clawdPhase == .celebrating ? codexGreen : codexYellow))
+            .lineLimit(1)
+            .minimumScaleFactor(0.82)
+            .truncationMode(.tail)
+            .padding(.horizontal, 4)
             .transition(.opacity)
     }
 
@@ -635,22 +717,18 @@ struct ContentView: View {
 
             Rectangle()
                 .fill(.black)
-                .overlay(
-                    HStack(alignment: .top) {
-                        if coordinator.expandingView.show
-                            && coordinator.expandingView.type == .music
-                        {
+                .overlay {
+                    if coordinator.expandingView.show
+                        && coordinator.expandingView.type == .music
+                        && Defaults[.sneakPeekStyles] == .inline
+                    {
+                        HStack(alignment: .top) {
                             MarqueeText(
                                 .constant(musicManager.songTitle),
                                 textColor: Defaults[.coloredSpectrogram]
                                     ? Color(nsColor: musicManager.avgColor) : Color.gray,
                                 minDuration: 0.4,
                                 frameWidth: 100
-                            )
-                            .opacity(
-                                (coordinator.expandingView.show
-                                    && Defaults[.sneakPeekStyles] == .inline)
-                                    ? 1 : 0
                             )
                             Spacer(minLength: vm.closedNotchSize.width)
                             // Song Artist
@@ -662,15 +740,34 @@ struct ContentView: View {
                                         ? Color(nsColor: musicManager.avgColor)
                                         : Color.gray
                                 )
-                                .opacity(
-                                    (coordinator.expandingView.show
-                                        && coordinator.expandingView.type == .music
-                                        && Defaults[.sneakPeekStyles] == .inline)
-                                        ? 1 : 0
-                                )
+                        }
+                    } else if usesInlineCenterContent {
+                        if showsClawdCaption, let caption = clawdPhase.caption(for: displayedAgent) {
+                            InlineClawdCaption(caption, agent: displayedAgent)
+                        } else if showsStandardSneakPeek {
+                            HStack(spacing: 4) {
+                                Image(systemName: "music.note")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.gray)
+                                GeometryReader { geo in
+                                    MarqueeText(
+                                        .constant(musicManager.songTitle + " - " + musicManager.artistName),
+                                        textColor: Defaults[.playerColorTinting]
+                                            ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6)
+                                            : .gray,
+                                        minDuration: 1,
+                                        frameWidth: geo.size.width
+                                    )
+                                }
+                                .frame(height: 16)
+                            }
+                            .padding(.horizontal, 4)
+                        } else if showsClosedLyric {
+                            ClosedNotchLyricLine()
+                                .padding(.horizontal, 4)
                         }
                     }
-                )
+                }
                 .frame(
                     width: (coordinator.expandingView.show
                         && coordinator.expandingView.type == .music
@@ -730,6 +827,8 @@ struct ContentView: View {
             height: vm.effectiveClosedNotchHeight,
             alignment: .center
         )
+        .opacity(musicManager.isPlaying || clawdPhase != .none ? 1 : 0.45)
+        .animation(.easeInOut(duration: 0.25), value: musicManager.isPlaying)
     }
 
     @ViewBuilder

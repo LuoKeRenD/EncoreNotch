@@ -94,11 +94,33 @@ public struct LRCLIBProvider: LyricsProvider {
             return found
         }
 
+        // Cross-language fallback: alternate parenthetical titles, Japanese Kana -> Romaji.
+        for variant in QueryVariants.automaticCrossLanguageVariants(title: query.title, artist: query.artist) {
+            let extra = (try? await search(title: variant.title, artist: variant.artist)) ?? []
+            if !extra.isEmpty {
+                candidates += extra
+                if let found = best(of: candidates, for: query, tolerance: durationTolerance) {
+                    return found
+                }
+            }
+        }
+
         // Non-Latin titles are often filed under a romanized or translated artist.
         // Latin titles repeat too often across songs to trust a match on length.
         guard query.duration > 0, !query.title.allSatisfy(\.isASCII) else { return nil }
-        let titleMatches = (try? await search(title: query.title, artist: "")) ?? []
-        return best(of: titleMatches, for: query, tolerance: titleOnlyDurationTolerance)
+        let baseTitle = QueryVariants.stripParenthetical(Self.simplifiedTitle(query.title))
+        var titleMatches = (try? await search(title: query.title, artist: "")) ?? []
+        if titleMatches.isEmpty, baseTitle != query.title {
+            titleMatches += (try? await search(title: baseTitle, artist: "")) ?? []
+        }
+        if let found = best(of: titleMatches, for: query, tolerance: titleOnlyDurationTolerance) {
+            return found
+        }
+        if QueryVariants.containsJapaneseKana(baseTitle), let romaji = QueryVariants.japaneseRomaji(baseTitle) {
+            let romajiMatches = (try? await search(title: romaji, artist: "")) ?? []
+            return best(of: romajiMatches, for: query, tolerance: titleOnlyDurationTolerance)
+        }
+        return nil
     }
 
     /// Searches for the user to pick from. Either field may be empty. Results
@@ -108,11 +130,54 @@ public struct LRCLIBProvider: LyricsProvider {
         let trimmedArtist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty || !trimmedArtist.isEmpty else { return [] }
 
+        var records: [Record] = []
+        var seenKeys: Set<String> = []
+
+        func appendUnique(_ incoming: [Record]) {
+            for record in incoming {
+                let key = record.id.map(String.init)
+                    ?? "\(record.trackName ?? "")|\(record.artistName ?? "")|\(record.duration ?? 0)"
+                if seenKeys.insert(key).inserted {
+                    records.append(record)
+                }
+            }
+        }
+
+        appendUnique(try await search(title: trimmedTitle, artist: trimmedArtist))
+
+        if records.count < 5 {
+            let variants = QueryVariants.chineseScriptVariants(title: trimmedTitle, artist: trimmedArtist)
+                + QueryVariants.manualSearchVariants(title: trimmedTitle, artist: trimmedArtist)
+            for variant in variants where records.count < 5 {
+                if let extra = try? await search(title: variant.title, artist: variant.artist) {
+                    appendUnique(extra)
+                }
+            }
+        }
+
+        let baseTitle = QueryVariants.stripParenthetical(Self.simplifiedTitle(trimmedTitle))
+        if records.isEmpty, !baseTitle.isEmpty, !trimmedArtist.isEmpty {
+            if let fuzzy = try? await searchFreeText("\(baseTitle) \(trimmedArtist)") {
+                appendUnique(fuzzy)
+            }
+        }
+
+        if records.isEmpty, !baseTitle.isEmpty, !trimmedArtist.isEmpty {
+            if let titleOnly = try? await search(title: baseTitle, artist: "") {
+                appendUnique(titleOnly)
+            }
+            if records.isEmpty, QueryVariants.containsJapaneseKana(baseTitle),
+               let romaji = QueryVariants.japaneseRomaji(baseTitle),
+               let romajiOnly = try? await search(title: romaji, artist: "") {
+                appendUnique(romajiOnly)
+            }
+        }
+
         func difference(_ result: LyricsSearchResult) -> TimeInterval {
             guard duration > 0, let length = result.duration else { return 0 }
             return abs(length - duration)
         }
-        return try await search(title: trimmedTitle, artist: trimmedArtist)
+        return records
             .enumerated()
             .compactMap { index, record -> LyricsSearchResult? in
                 guard let lyrics = convert(record) else { return nil }
@@ -132,29 +197,12 @@ public struct LRCLIBProvider: LyricsProvider {
     /// The query rewritten in Simplified and in Traditional Chinese, leaving
     /// out any that match the original.
     static func chineseScriptVariants(of query: TrackQuery) -> [(title: String, artist: String)] {
-        var variants: [(title: String, artist: String)] = []
-        for transform in [StringTransform("Hant-Hans"), StringTransform("Hans-Hant")] {
-            let title = query.title.applyingTransform(transform, reverse: false) ?? query.title
-            let artist = query.artist.applyingTransform(transform, reverse: false) ?? query.artist
-            let isOriginal = title == query.title && artist == query.artist
-            if !isOriginal, !variants.contains(where: { $0.title == title && $0.artist == artist }) {
-                variants.append((title, artist))
-            }
-        }
-        return variants
+        QueryVariants.chineseScriptVariants(title: query.title, artist: query.artist)
     }
 
     /// Streaming services add suffixes that community lyric titles usually lack.
     static func simplifiedTitle(_ title: String) -> String {
-        var result = title
-        if let range = result.range(of: " - ") {
-            result = String(result[..<range.lowerBound])
-        }
-        if let range = result.range(of: #"\s*[\(\[](feat|ft|with|remaster|live|deluxe)[^\)\]]*[\)\]]"#, options: [.regularExpression, .caseInsensitive]) {
-            result.removeSubrange(range)
-        }
-        let trimmed = result.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? title : trimmed
+        QueryVariants.simplifiedTitle(title)
     }
 
     private func convert(_ record: Record) -> Lyrics? {
@@ -207,6 +255,11 @@ public struct LRCLIBProvider: LyricsProvider {
         if !title.isEmpty { items.append(URLQueryItem(name: "track_name", value: title)) }
         if !artist.isEmpty { items.append(URLQueryItem(name: "artist_name", value: artist)) }
         let data = try await get("search", items)
+        return try data.map { try JSONDecoder().decode([Record].self, from: $0) } ?? []
+    }
+
+    private func searchFreeText(_ query: String) async throws -> [Record] {
+        let data = try await get("search", [URLQueryItem(name: "q", value: query)])
         return try data.map { try JSONDecoder().decode([Record].self, from: $0) } ?? []
     }
 

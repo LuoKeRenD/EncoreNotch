@@ -7,6 +7,7 @@ public struct QQMusicProvider: LyricsProvider {
 
     private let smartboxURL = URL(string: "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg")!
     private let lyricURL = URL(string: "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg")!
+    private let qrcDownloadURL = URL(string: "https://c.y.qq.com/qqmusic/fcgi-bin/lyric_download.fcg")!
     private let transport: Transport
 
     private static let instrumentalMarker = "此歌曲为没有填词的纯音乐"
@@ -41,6 +42,7 @@ public struct QQMusicProvider: LyricsProvider {
     private struct LyricResponse: Decodable {
         let code: Int?
         let lyric: String?
+        let trans: String?
     }
 
     // MARK: - LyricsProvider
@@ -78,9 +80,23 @@ public struct QQMusicProvider: LyricsProvider {
             }
         }
 
-        // 4. Title-only fallback if artist name was romanized/translated differently
+        // 4. Cross-language variants: alternate parenthetical titles, Japanese Kana -> Romaji
+        if candidates.isEmpty {
+            for variant in QueryVariants.automaticCrossLanguageVariants(title: trimmedTitle, artist: trimmedArtist) {
+                let kw = [variant.title, variant.artist].filter { !$0.isEmpty }.joined(separator: " ")
+                guard !kw.isEmpty else { continue }
+                appendUnique((try? await searchSongs(keyword: kw)) ?? [])
+                if !candidates.isEmpty { break }
+            }
+        }
+
+        // 5. Title-only fallback if artist name was romanized/translated differently
         if candidates.isEmpty, !trimmedArtist.isEmpty {
-            appendUnique((try? await searchSongs(keyword: trimmedTitle)) ?? [])
+            let baseTitle = QueryVariants.stripParenthetical(simplified)
+            appendUnique((try? await searchSongs(keyword: baseTitle)) ?? [])
+            if candidates.isEmpty, baseTitle != trimmedTitle {
+                appendUnique((try? await searchSongs(keyword: trimmedTitle)) ?? [])
+            }
         }
 
         guard !candidates.isEmpty else { return nil }
@@ -90,7 +106,7 @@ public struct QQMusicProvider: LyricsProvider {
         }
 
         for song in ranked.prefix(3) {
-            if let lyrics = try await fetchLyrics(songmid: song.mid) {
+            if let lyrics = try await fetchLyrics(for: song) {
                 return lyrics
             }
         }
@@ -104,13 +120,45 @@ public struct QQMusicProvider: LyricsProvider {
         let keyword = [trimmedTitle, trimmedArtist].filter { !$0.isEmpty }.joined(separator: " ")
         guard !keyword.isEmpty else { return [] }
 
-        let songs = try await searchSongs(keyword: keyword)
+        var songs: [SongItem] = []
+        var seenMids: Set<String> = []
+        var triedKeywords: Set<String> = []
+
+        func appendUnique(_ incoming: [SongItem]) {
+            for item in incoming where seenMids.insert(item.mid).inserted {
+                songs.append(item)
+            }
+        }
+
+        triedKeywords.insert(keyword)
+        appendUnique(try await searchSongs(keyword: keyword))
+
+        if songs.count < 3 {
+            let variants = QueryVariants.chineseScriptVariants(title: trimmedTitle, artist: trimmedArtist)
+                + QueryVariants.manualSearchVariants(title: trimmedTitle, artist: trimmedArtist)
+            for variant in variants where songs.count < 6 {
+                let kw = [variant.title, variant.artist].filter { !$0.isEmpty }.joined(separator: " ")
+                guard !kw.isEmpty, triedKeywords.insert(kw).inserted else { continue }
+                if let extra = try? await searchSongs(keyword: kw) {
+                    appendUnique(extra)
+                }
+            }
+        }
+
+        if songs.isEmpty, !trimmedTitle.isEmpty, !trimmedArtist.isEmpty {
+            let baseTitle = QueryVariants.stripParenthetical(QueryVariants.simplifiedTitle(trimmedTitle))
+            if triedKeywords.insert(baseTitle).inserted,
+               let titleOnly = try? await searchSongs(keyword: baseTitle) {
+                appendUnique(titleOnly)
+            }
+        }
+
         let topSongs = Array(songs.prefix(6))
 
         return await withTaskGroup(of: (Int, LyricsSearchResult?).self) { group in
             for (index, song) in topSongs.enumerated() {
                 group.addTask {
-                    guard let lyrics = try? await fetchLyrics(songmid: song.mid) else {
+                    guard let lyrics = try? await fetchLyrics(for: song) else {
                         return (index, nil)
                     }
                     let result = LyricsSearchResult(
@@ -150,6 +198,32 @@ public struct QQMusicProvider: LyricsProvider {
         return decoded.data?.song?.itemlist ?? []
     }
 
+    /// Fetches word-synced QRC lyrics first (when numeric `song.id` is available),
+    /// falling back to standard line-synced LRC via `fcg_query_lyric_new.fcg`.
+    private func fetchLyrics(for song: SongItem) async throws -> Lyrics? {
+        if let id = song.id, !id.isEmpty, id.allSatisfy(\.isNumber),
+           let qrc = try? await fetchQRCLyrics(musicID: id) {
+            return qrc
+        }
+        return try await fetchLyrics(songmid: song.mid)
+    }
+
+    private func fetchQRCLyrics(musicID: String) async throws -> Lyrics? {
+        var request = makeRequest(url: qrcDownloadURL)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data("version=15&miniversion=82&lrctype=4&musicid=\(musicID)".utf8)
+
+        let (data, status) = try await transport(request)
+        guard (200..<300).contains(status),
+              let xml = String(data: data, encoding: .utf8)
+        else { return nil }
+
+        let lines = QRCParser.parseDownloadXML(xml)
+        guard lines.contains(where: { !$0.text.isEmpty }) else { return nil }
+        return .synced(lines)
+    }
+
     private func fetchLyrics(songmid: String) async throws -> Lyrics? {
         var components = URLComponents(url: lyricURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
@@ -165,7 +239,7 @@ public struct QQMusicProvider: LyricsProvider {
         let decoded = try JSONDecoder().decode(LyricResponse.self, from: data)
         guard let rawLyric = decoded.lyric, !rawLyric.isEmpty else { return nil }
 
-        return Self.parseRawLyric(rawLyric)
+        return Self.parseRawLyric(rawLyric, rawTranslation: decoded.trans)
     }
 
     private func makeRequest(url: URL) -> URLRequest {
@@ -178,26 +252,32 @@ public struct QQMusicProvider: LyricsProvider {
 
     // MARK: - Parsing & Matching
 
-    static func parseRawLyric(_ raw: String) -> Lyrics? {
-        let text: String
-        if !raw.contains("["), let base64Data = Data(base64Encoded: raw),
-           let decoded = String(data: base64Data, encoding: .utf8), !decoded.isEmpty {
-            text = decodeHTMLEntities(decoded)
-        } else {
-            text = decodeHTMLEntities(raw)
-        }
+    static func parseRawLyric(_ raw: String, rawTranslation: String? = nil) -> Lyrics? {
+        let text = decodeRawText(raw)
 
         if text.contains(instrumentalMarker) {
             return .instrumental
         }
 
-        let lines = LRCParser.parse(text)
+        var lines = LRCParser.parse(text)
         if lines.contains(where: { !$0.text.isEmpty }) {
+            if let rawTranslation, !rawTranslation.isEmpty {
+                let transLines = LRCParser.parse(decodeRawText(rawTranslation))
+                lines = QRCParser.mergeTranslations(transLines, into: lines)
+            }
             return .synced(lines)
         }
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : .plain(trimmed)
+    }
+
+    private static func decodeRawText(_ raw: String) -> String {
+        if !raw.contains("["), let base64Data = Data(base64Encoded: raw),
+           let decoded = String(data: base64Data, encoding: .utf8), !decoded.isEmpty {
+            return decodeHTMLEntities(decoded)
+        }
+        return decodeHTMLEntities(raw)
     }
 
     /// Decodes common HTML entities that QQ Music embeds in song names and lyrics.

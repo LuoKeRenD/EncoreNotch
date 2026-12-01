@@ -3,13 +3,14 @@
 //  EncoreNotch
 //
 
+import Defaults
 import LyricsKit
 import SwiftUI
 
 extension LyricsCache {
     static let app = LyricsCache(
         directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("EncoreNotch/lyrics-v2", isDirectory: true)
+            .appendingPathComponent("EncoreNotch/lyrics-v4", isDirectory: true)
     )
 }
 
@@ -103,11 +104,21 @@ struct LyricsPanelView: View {
                 if isHovering, case .loaded(let loaded) = lyrics.status, case .synced = loaded {
                     LyricsOffsetControl(lyrics: lyrics, hasWordTiming: loaded.hasWordTiming)
                         .transition(.opacity)
-                } else if isHovering, case .loaded(.plain) = lyrics.status {
+                } else if isHovering, case .loaded = lyrics.status {
                     LyricsEditButton()
                         .padding(6)
                         .background(Capsule().fill(.black.opacity(0.85)))
                         .transition(.opacity)
+                }
+            }
+            .contextMenu {
+                Button("Edit Lyrics…") {
+                    LyricsEditorWindowController.shared.show()
+                }
+                if lyrics.hasUserLyrics {
+                    Button("Remove My Lyrics") {
+                        lyrics.removeUserLyrics()
+                    }
                 }
             }
             // After the overlay, so moving onto the control still counts as hovering.
@@ -196,10 +207,11 @@ struct LyricsPanelView: View {
     }
 }
 
-/// The current line, shown below the notch while it is closed.
+/// The current line, shown in or below the notch while it is closed.
 struct ClosedNotchLyricLine: View {
     @ObservedObject private var lyrics = LyricsController.app
     @ObservedObject private var music = MusicManager.shared
+    @Default(.closedNotchLyricDisplayMode) private var displayMode
 
     /// How long a final line with no known end is assumed to last.
     private let lastLineFallback: TimeInterval = 5
@@ -231,6 +243,21 @@ struct ClosedNotchLyricLine: View {
                 music.calibratePlayback()
             }
         }
+        .onAppear {
+            if displayMode == .translation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
+        }
+        .onChange(of: displayMode) { _, mode in
+            if mode == .translation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
+        }
+        .onChange(of: lyrics.status) { _, _ in
+            if displayMode == .translation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
+        }
     }
 
     private var currentLine: (text: String, timing: LyricScrollTiming?) {
@@ -240,8 +267,14 @@ struct ClosedNotchLyricLine: View {
         else { return ("♪", nil) }
 
         let line = lines[index]
+        let displayedText: String
+        if displayMode == .translation, let translation = line.translation, !translation.isEmpty {
+            displayedText = translation
+        } else {
+            displayedText = line.text
+        }
         let nextStart = index + 1 < lines.count ? lines[index + 1].start : nil
-        return (line.text, LyricScrollTiming(
+        return (displayedText, LyricScrollTiming(
             lineStart: line.start,
             lineEnd: line.end ?? nextStart ?? line.start + lastLineFallback
         ))
@@ -323,6 +356,46 @@ private struct LyricsEditButton: View {
     }
 }
 
+private struct LyricsTranslateToggleButton: View {
+    @ObservedObject var lyrics: LyricsController
+    @Default(.showTranslationInNotchLyrics) private var showTranslation
+
+    var body: some View {
+        Button {
+            showTranslation.toggle()
+            if showTranslation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
+        } label: {
+            ZStack {
+                if lyrics.isTranslating {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(.white)
+                } else {
+                    Text("译")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(showTranslation ? .black : .white)
+                }
+            }
+            .frame(width: 18, height: 16)
+            .background {
+                if showTranslation {
+                    Capsule().fill(.white)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(showTranslation ? "Hide translation" : "Show translation")
+        .onChange(of: lyrics.status) { _, _ in
+            if showTranslation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
+        }
+    }
+}
+
 private struct LyricsOffsetControl: View {
     @ObservedObject var lyrics: LyricsController
     let hasWordTiming: Bool
@@ -341,6 +414,8 @@ private struct LyricsOffsetControl: View {
             .help("Open the lyrics window")
 
             LyricsEditButton()
+
+            LyricsTranslateToggleButton(lyrics: lyrics)
 
             Text(hasWordTiming ? "Word" : "Line")
                 .foregroundStyle(.gray)
@@ -387,6 +462,7 @@ private struct SyncedLyricsView: View {
     let index: Int?
     let isBrowsing: Bool
     let onSeek: (LyricLine) -> Void
+    @Default(.showTranslationInNotchLyrics) private var showTranslation
 
     private var currentLine: LyricLine? {
         guard let index, !lines[index].text.isEmpty else { return nil }
@@ -412,11 +488,20 @@ private struct SyncedLyricsView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(.gray.opacity(0.7))
                     .lineLimit(2)
-                seekable(Text(currentLine?.text ?? "♪"), to: currentLine)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isBrowsing ? Color.effectiveAccent : .white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 2) {
+                    seekable(Text(currentLine?.text ?? "♪"), to: currentLine)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(isBrowsing ? Color.effectiveAccent : .white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    if showTranslation, let translation = currentLine?.translation, !translation.isEmpty {
+                        seekable(Text(translation), to: currentLine)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.62))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    }
+                }
                 seekable(Text(next?.text ?? " "), to: next)
                     .font(.system(size: 14))
                     .foregroundStyle(.gray)

@@ -259,6 +259,14 @@ struct GeneralSettings: View {
                         NotificationCenter.default.post(
                             name: Notification.Name.notchHeightChanged, object: nil)
                     }
+                    Defaults.Toggle(key: .dynamicIslandInlineCenter) {
+                        VStack(alignment: .leading) {
+                            Text("Show lyrics & alerts in island center")
+                            Text("Displays lyrics, captions, and song info inside the pill instead of expanding vertically.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             } header: {
                 Text("Notch sizing")
@@ -320,6 +328,8 @@ struct Media: View {
     @Default(.sneakPeekStyles) var sneakPeekStyles
 
     @Default(.enableLyrics) var enableLyrics
+    @Default(.showLyricsInClosedNotch) var showLyricsInClosedNotch
+    @Default(.closedNotchLyricDisplayMode) var closedNotchLyricDisplayMode
 
     var body: some View {
         Form {
@@ -403,9 +413,15 @@ struct Media: View {
                     Text("Show lyrics")
                 }
                 Defaults.Toggle(key: .showLyricsInClosedNotch) {
-                    Text("Show the current line below the closed notch")
+                    Text("Show the current line in the closed notch")
                 }
-                .disabled(!Defaults[.enableLyrics])
+                .disabled(!enableLyrics)
+                Picker("Closed notch lyrics display", selection: $closedNotchLyricDisplayMode) {
+                    ForEach(ClosedNotchLyricDisplayMode.allCases) { mode in
+                        Text(LocalizedStringKey(mode.rawValue)).tag(mode)
+                    }
+                }
+                .disabled(!enableLyrics || !showLyricsInClosedNotch)
                 Stepper(
                     value: Binding(get: { lyrics.globalOffset }, set: { lyrics.setGlobalOffset($0) }),
                     in: LyricsController.offsetRange,

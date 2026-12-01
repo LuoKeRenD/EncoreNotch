@@ -97,6 +97,47 @@ private struct LyricsWindowControls: View {
     }
 }
 
+@MainActor
+private final class LyricsWindowTranslationState: ObservableObject {
+    @Published var isEnabled = false
+}
+
+private struct LyricsWindowTranslateButton: View {
+    static let size = CGSize(width: 44, height: 44)
+
+    @ObservedObject var state: LyricsWindowTranslationState
+    @ObservedObject private var lyrics = LyricsController.app
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            ZStack {
+                if lyrics.isTranslating {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.white)
+                } else {
+                    Text("译")
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundStyle(state.isEnabled ? .black : .white.opacity(0.85))
+                }
+            }
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background {
+                if state.isEnabled {
+                    Circle().fill(.white)
+                } else {
+                    Circle().fill(.ultraThinMaterial)
+                }
+            }
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(state.isEnabled ? "Hide translation" : "Show translation")
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 /// Shows lyrics rendered by `@applemusic-like-lyrics/core` in their own window.
 @MainActor
 final class LyricsWindowController: NSObject {
@@ -109,6 +150,7 @@ final class LyricsWindowController: NSObject {
 
     private let lyrics = LyricsController.app
     private let music = MusicManager.shared
+    private let translationState = LyricsWindowTranslationState()
     private var window: NSWindow?
     private var webView: WKWebView?
     private var isPageReady = false
@@ -163,6 +205,19 @@ final class LyricsWindowController: NSObject {
         controls.autoresizingMask = [.minXMargin, .maxXMargin, .maxYMargin]
         container.addSubview(controls)
 
+        let translateButton = NSHostingView(rootView: LyricsWindowTranslateButton(state: translationState) { [weak self] in
+            self?.toggleTranslation()
+        })
+        let translateSize = LyricsWindowTranslateButton.size
+        translateButton.frame = NSRect(
+            x: container.bounds.width - translateSize.width - 20,
+            y: 20 + (LyricsWindowControls.size.height - translateSize.height) / 2,
+            width: translateSize.width,
+            height: translateSize.height
+        )
+        translateButton.autoresizingMask = [.minXMargin, .maxYMargin]
+        container.addSubview(translateButton)
+
         window.contentView = container
 
         window.delegate = self
@@ -203,6 +258,14 @@ final class LyricsWindowController: NSObject {
         observers.removeAll()
     }
 
+    private func toggleTranslation() {
+        translationState.isEnabled.toggle()
+        if translationState.isEnabled {
+            lyrics.translateCurrentLyricsIfNeeded()
+        }
+        send(lyrics.status)
+    }
+
     private func send(_ status: LyricsController.Status) {
         switch status {
         case .idle:
@@ -218,8 +281,11 @@ final class LyricsWindowController: NSObject {
         case .loaded(.plain(let text)):
             call("setPlain(text)", ["text": text])
         case .loaded(.synced(let lines)):
+            if translationState.isEnabled && !Lyrics.synced(lines).hasTranslation {
+                lyrics.translateCurrentLyricsIfNeeded()
+            }
             call("setLines(lines, position)", [
-                "lines": AMLLPayload.lines(from: lines),
+                "lines": AMLLPayload.lines(from: lines, includeTranslation: translationState.isEnabled),
                 "position": lyrics.lyricPosition() * 1000,
             ])
         }

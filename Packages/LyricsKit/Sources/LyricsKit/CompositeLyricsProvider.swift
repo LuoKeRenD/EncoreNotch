@@ -1,8 +1,8 @@
 import Foundation
 
-/// Combines LRCLIB and QQ Music so tracks get the best available timing:
-/// word-synced lyrics from LRCLIB win immediately, while QQ Music fills in
-/// Chinese/domestic tracks that LRCLIB misses or only has plain text for.
+/// Combines QQ Music and LRCLIB so tracks get the best available timing:
+/// QQ Music is consulted first (including word-synced QRC lyrics), while
+/// LRCLIB fills in international tracks that QQ Music misses or only has plain text for.
 public struct CompositeLyricsProvider: LyricsProvider {
     private let lrclib: LRCLIBProvider
     private let qqMusic: QQMusicProvider
@@ -16,42 +16,42 @@ public struct CompositeLyricsProvider: LyricsProvider {
     }
 
     public func lyrics(for query: TrackQuery) async throws -> Lyrics? {
-        var lrclibResult: Lyrics?
-        var lrclibError: Error?
+        var qqResult: Lyrics?
+        var qqError: Error?
 
         do {
-            lrclibResult = try await lrclib.lyrics(for: query)
-            if let lrclibResult, lrclibResult.hasWordTiming {
-                return lrclibResult
+            qqResult = try await qqMusic.lyrics(for: query)
+            if let qqResult, qqResult.hasWordTiming {
+                return qqResult
             }
         } catch {
-            lrclibError = error
+            qqError = error
         }
 
-        // Already have line-synced lyrics from LRCLIB? Return them immediately
-        // without extra latency. Only consult QQ Music when LRCLIB missed,
-        // errored, or returned plain/instrumental text.
-        if case .synced = lrclibResult {
-            return lrclibResult
+        // Prefer QQ Music synced lyrics immediately when available.
+        // Only consult LRCLIB when QQ Music missed, errored, or returned plain/instrumental text.
+        if case .synced = qqResult {
+            return qqResult
         }
 
         do {
-            if let qqResult = try await qqMusic.lyrics(for: query) {
-                if case .synced = qqResult { return qqResult }
-                if lrclibResult == nil { return qqResult }
+            if let lrcResult = try await lrclib.lyrics(for: query) {
+                if case .synced = lrcResult { return lrcResult }
+                if qqResult == nil { return lrcResult }
             }
         } catch {
-            if let lrclibResult { return lrclibResult }
-            if let lrclibError { throw lrclibError }
+            if let qqResult { return qqResult }
+            if let qqError { throw qqError }
             throw error
         }
 
-        if let lrclibResult { return lrclibResult }
-        if let lrclibError { throw lrclibError }
+        if let qqResult { return qqResult }
+        if let qqError { throw qqError }
         return nil
     }
 
-    /// Searches both QQ Music and LRCLIB in parallel for manual selection.
+    /// Searches both QQ Music and LRCLIB in parallel for manual selection,
+    /// preferring QQ Music within the same timing quality tier.
     public func search(title: String, artist: String, duration: TimeInterval = 0) async throws -> [LyricsSearchResult] {
         async let qqTask: Result<[LyricsSearchResult], Error> = {
             do { return .success(try await qqMusic.search(title: title, artist: artist, duration: duration)) }
@@ -66,11 +66,11 @@ public struct CompositeLyricsProvider: LyricsProvider {
         var combined: [LyricsSearchResult] = []
         var firstError: Error?
 
-        switch lrcOutcome {
+        switch qqOutcome {
         case .success(let items): combined += items
         case .failure(let error): firstError = error
         }
-        switch qqOutcome {
+        switch lrcOutcome {
         case .success(let items): combined += items
         case .failure(let error): if firstError == nil { firstError = error }
         }

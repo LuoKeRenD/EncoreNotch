@@ -35,12 +35,21 @@ public struct LyricLine: Equatable, Codable, Sendable {
     public var end: TimeInterval?
     /// Empty when this line only has line-level timing.
     public var words: [LyricWord]
+    /// Optional translated subtitle for this line (e.g. Chinese translation).
+    public var translation: String?
 
-    public init(start: TimeInterval, text: String, end: TimeInterval? = nil, words: [LyricWord] = []) {
+    public init(
+        start: TimeInterval,
+        text: String,
+        end: TimeInterval? = nil,
+        words: [LyricWord] = [],
+        translation: String? = nil
+    ) {
         self.start = start
         self.text = text
         self.end = end
         self.words = words
+        self.translation = translation
     }
 }
 
@@ -52,6 +61,11 @@ public enum Lyrics: Equatable, Codable, Sendable {
     public var hasWordTiming: Bool {
         guard case .synced(let lines) = self else { return false }
         return lines.contains { !$0.words.isEmpty }
+    }
+
+    public var hasTranslation: Bool {
+        guard case .synced(let lines) = self else { return false }
+        return lines.contains { !($0.translation?.isEmpty ?? true) }
     }
 }
 

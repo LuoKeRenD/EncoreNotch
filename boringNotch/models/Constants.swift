@@ -83,6 +83,14 @@ enum SneakPeekStyle: String, CaseIterable, Identifiable, Defaults.Serializable {
     var id: String { self.rawValue }
 }
 
+// Closed notch / Dynamic Island lyrics display mode
+enum ClosedNotchLyricDisplayMode: String, CaseIterable, Identifiable, Defaults.Serializable {
+    case original = "Original"
+    case translation = "Translation"
+
+    var id: String { self.rawValue }
+}
+
 extension Defaults.Keys {
     // MARK: General
     static let menubarIcon = Key<Bool>("menubarIcon", default: true)
@@ -107,6 +115,7 @@ extension Defaults.Keys {
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
     static let externalDisplayStyle = Key<ExternalDisplayStyle>("externalDisplayStyle", default: .notch)
     static let dynamicIslandTopMargin = Key<CGFloat>("dynamicIslandTopMargin", default: 6)
+    static let dynamicIslandInlineCenter = Key<Bool>("dynamicIslandInlineCenter", default: false)
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
@@ -136,10 +145,15 @@ extension Defaults.Keys {
     static let coloredSpectrogram = Key<Bool>("coloredSpectrogram", default: true)
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
-    static let waitInterval = Key<Double>("waitInterval", default: 3)
+    static let waitInterval = Key<Double>("waitInterval", default: 5)
     static let showShuffleAndRepeat = Key<Bool>("showShuffleAndRepeat", default: false)
     static let enableLyrics = Key<Bool>("enableLyrics", default: true)
     static let showLyricsInClosedNotch = Key<Bool>("showLyricsInClosedNotch", default: false)
+    static let closedNotchLyricDisplayMode = Key<ClosedNotchLyricDisplayMode>(
+        "closedNotchLyricDisplayMode",
+        default: .original
+    )
+    static let showTranslationInNotchLyrics = Key<Bool>("showTranslationInNotchLyrics", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
         default: MusicControlButton.defaultLayout
