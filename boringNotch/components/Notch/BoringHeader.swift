@@ -15,7 +15,7 @@ struct BoringHeader: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack {
-                if ((!tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf]) || Defaults[.claudeMonitorEnabled] {
+                if ((!tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf]) || Defaults[.claudeMonitorEnabled] || Defaults[.codexMonitorEnabled] || Defaults[.antigravityMonitorEnabled] {
                     TabSelectionView()
                 } else if vm.notchState == .open {
                     EmptyView()
@@ -27,8 +27,10 @@ struct BoringHeader: View {
             .zIndex(2)
 
             if vm.notchState == .open {
+                let activeScreenUUID = vm.screenUUID ?? coordinator.selectedScreenUUID
+                let hasNotch = NSScreen.screen(withUUID: activeScreenUUID)?.hasPhysicalNotch ?? false
                 Rectangle()
-                    .fill(NSScreen.screen(withUUID: coordinator.selectedScreenUUID)?.safeAreaInsets.top ?? 0 > 0 ? .black : .clear)
+                    .fill(hasNotch ? .black : .clear)
                     .frame(width: vm.closedNotchSize.width)
                     .mask {
                         NotchShape()

@@ -138,7 +138,7 @@ public final class ClaudeMonitor: ObservableObject {
                 directory: paths.approvalDirectory,
                 waitSeconds: TimeInterval(installer.approvalWaitSeconds)
             ) { [weak self] pending in
-                Task { @MainActor in self?.pendingApprovals = pending }
+                Task { @MainActor in self?.receiveApprovals(pending) }
             }
             try queue.start()
             approvals = queue
@@ -149,6 +149,29 @@ public final class ClaudeMonitor: ObservableObject {
             approvalsEnabled = false
             pendingApprovals = []
         }
+    }
+
+    private func receiveApprovals(_ pending: [ClaudeApprovalRequest]) {
+        pendingApprovals = pending
+        // Antigravity's PreToolUse only runs through the approval hook (not the
+        // observation hook), so mirror pending requests onto their session state.
+        guard agent == .antigravity else { return }
+        var changed = false
+        for request in pending {
+            var session = byID[request.sessionID] ?? ClaudeSession(id: request.sessionID, timestamp: request.receivedAt)
+            session.cwd = request.cwd ?? session.cwd
+            session.lastActivity = max(session.lastActivity, request.receivedAt)
+            session.turnStartedAt = session.turnStartedAt ?? request.receivedAt
+            let targetState: ClaudeSessionState = .waitingForApproval(tool: request.toolName)
+            let targetAction = request.questions.first?.question ?? ActivitySummary.line(request.detail)
+            if session.state != targetState || session.action != targetAction {
+                session.state = targetState
+                session.action = targetAction
+                byID[request.sessionID] = session
+                changed = true
+            }
+        }
+        if changed { publish() }
     }
 
     private func receive(_ events: [HookEvent]) {

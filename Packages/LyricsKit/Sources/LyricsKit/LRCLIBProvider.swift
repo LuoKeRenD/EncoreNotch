@@ -6,12 +6,31 @@ public enum LyricsError: Error, Equatable {
 
 /// One entry from a search the user runs by hand.
 public struct LyricsSearchResult: Identifiable, Equatable, Sendable {
-    public let id: Int
+    public let id: String
     public let title: String
     public let artist: String
     public let album: String
     public let duration: TimeInterval?
+    public let source: String
     public let lyrics: Lyrics
+
+    public init(
+        id: String,
+        title: String,
+        artist: String,
+        album: String = "",
+        duration: TimeInterval? = nil,
+        source: String = "LRCLIB",
+        lyrics: Lyrics
+    ) {
+        self.id = id
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.duration = duration
+        self.source = source
+        self.lyrics = lyrics
+    }
 }
 
 public struct LRCLIBProvider: LyricsProvider {
@@ -98,11 +117,12 @@ public struct LRCLIBProvider: LyricsProvider {
             .compactMap { index, record -> LyricsSearchResult? in
                 guard let lyrics = convert(record) else { return nil }
                 return LyricsSearchResult(
-                    id: record.id ?? -index - 1,
+                    id: "lrclib:\(record.id ?? -index - 1)",
                     title: record.trackName ?? "",
                     artist: record.artistName ?? "",
                     album: record.albumName ?? "",
                     duration: record.duration,
+                    source: "LRCLIB",
                     lyrics: lyrics
                 )
             }

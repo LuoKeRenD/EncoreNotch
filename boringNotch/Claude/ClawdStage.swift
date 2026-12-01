@@ -61,6 +61,9 @@ enum ClawdPhase: Equatable {
         case (.attention(question: true), .codex): return String(localized: "Codex has a question")
         case (.attention(question: false), .codex): return String(localized: "Codex needs permission")
         case (.celebrating, .codex): return String(localized: "Codex task complete")
+        case (.attention(question: true), .antigravity): return String(localized: "Antigravity has a question")
+        case (.attention(question: false), .antigravity): return String(localized: "Antigravity needs permission")
+        case (.celebrating, .antigravity): return String(localized: "Antigravity task complete")
         case (.none, _), (.working, _): return nil
         }
     }
@@ -78,7 +81,7 @@ final class ClawdStage: ObservableObject {
     private var endTasks: [AgentKind: Task<Void, Never>] = [:]
 
     private init() {
-        for monitor in [ClaudeMonitor.app, ClaudeMonitor.codex] {
+        for monitor in ClaudeMonitor.allMonitors {
             let agent = monitor.agent
             monitor.$sessions
                 .sink { [weak self] sessions in self?.observe(sessions, of: agent) }
@@ -87,6 +90,9 @@ final class ClawdStage: ObservableObject {
     }
 
     func phase(for monitor: ClaudeMonitor) -> ClawdPhase {
+        if let firstRequest = monitor.pendingApprovals.first {
+            return .attention(question: !firstRequest.questions.isEmpty || AgentKind.questionTools.contains(firstRequest.toolName))
+        }
         for session in monitor.sessions {
             if case .waitingForApproval(let tool) = session.state {
                 return .attention(question: tool.map(AgentKind.questionTools.contains) ?? false)
@@ -118,7 +124,12 @@ final class ClawdStage: ObservableObject {
         endTasks[agent]?.cancel()
         celebrating.insert(agent)
         endTasks[agent] = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(agent == .codex ? CodexTiming.celebration : ClawdTiming.celebration))
+            let duration: TimeInterval = switch agent {
+            case .claude: ClawdTiming.celebration
+            case .codex: CodexTiming.celebration
+            case .antigravity: AntigravityTiming.celebration
+            }
+            try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
             self?.celebrating.remove(agent)
         }

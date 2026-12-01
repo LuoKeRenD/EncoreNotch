@@ -32,6 +32,8 @@ enum ActivitySummary {
         switch name {
         case "Bash", "PowerShell", "Monitor":
             return line(string("command"))
+        case "run_command":
+            return line(string("CommandLine") ?? string("command"))
         case "apply_patch":
             // The command is the patch; name the files it touches.
             let files = (string("command") ?? "")
@@ -45,17 +47,24 @@ enum ActivitySummary {
             return files.isEmpty ? nil : line(files.joined(separator: ", "))
         case "Read", "Write", "Edit", "MultiEdit", "NotebookEdit":
             return line(fileName(string("file_path") ?? string("notebook_path") ?? string("path")))
+        case "read_file", "write_file", "edit_file", "view_file", "view_file_outline", "view_code_item",
+             "replace_file_content", "multi_replace_file_content", "write_to_file":
+            return line(fileName(string("Path") ?? string("AbsolutePath") ?? string("TargetFile") ?? string("path")))
         case "Grep", "Glob":
             return line(string("pattern"))
+        case "grep_search", "find_by_name":
+            return line(string("Query") ?? string("Pattern"))
         case "WebFetch":
             return line(string("url"))
-        case "WebSearch":
+        case "WebSearch", "search_web":
             return line(string("query"))
-        case "AskUserQuestion":
+        case "AskUserQuestion", "ask_question":
             let first = (input["questions"] as? [[String: Any]])?.first?["question"] as? String
             return line(first)
+        case "invoke_subagent":
+            return line(string("Role") ?? string("Prompt"))
         default:
-            return line(string("description") ?? string("prompt") ?? string("query"))
+            return line(string("description") ?? string("prompt") ?? string("Prompt") ?? string("query") ?? string("Query"))
         }
     }
 }

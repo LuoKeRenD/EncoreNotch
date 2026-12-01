@@ -602,6 +602,7 @@
       }
     },
     "%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -701,7 +702,41 @@
         }
       }
     },
+    "%@ asks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 想问你"
+          }
+        }
+      }
+    },
+    "%@ wants to use %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 想要使用 %2$@"
+          }
+        }
+      }
+    },
+    "%@: adds hook entries to %@ and backs the file up to %@ before each change. Your other settings and hooks are kept. Turning this off removes only the entries added here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：会在 %2$@ 中加入钩子条目，每次修改前把原文件备份到 %3$@。你的其他设置和钩子都会保留，关闭时只删除这里加入的条目。"
+          }
+        }
+      }
+    },
     "%d%%" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -900,6 +935,9 @@
           }
         }
       }
+    },
+    "%lld pt" : {
+
     },
     "%lld%%" : {
       "localizations" : {
@@ -1502,6 +1540,7 @@
       }
     },
     "Access Denied" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1602,6 +1641,7 @@
       }
     },
     "Accessibility access is required to replace the system HUD." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1797,6 +1837,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "添加"
+          }
+        }
+      }
+    },
+    "Add Lyrics…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加歌词…"
           }
         }
       }
@@ -2202,7 +2253,30 @@
         }
       }
     },
+    "Agent monitoring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent 监控"
+          }
+        }
+      }
+    },
+    "Agents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        }
+      }
+    },
     "All-day" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2303,6 +2377,7 @@
       }
     },
     "Allow Access" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2402,7 +2477,19 @@
         }
       }
     },
+    "Allow once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许一次"
+          }
+        }
+      }
+    },
     "Always show full event titles" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2598,6 +2685,64 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "总是显示标签页"
+          }
+        }
+      }
+    },
+    "Answer in Codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Codex 里回答"
+          }
+        }
+      }
+    },
+    "Answer in terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在终端里回答"
+          }
+        }
+      }
+    },
+    "Antigravity" : {
+
+    },
+    "Antigravity has a question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 有问题想问你"
+          }
+        }
+      }
+    },
+    "Antigravity needs permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 需要你批准"
+          }
+        }
+      }
+    },
+    "Antigravity task complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 任务已完成"
           }
         }
       }
@@ -2802,7 +2947,30 @@
         }
       }
     },
+    "Approve permission requests from the notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在刘海上批准权限请求"
+          }
+        }
+      }
+    },
+    "Artist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艺人"
+          }
+        }
+      }
+    },
     "Auto-scroll to next event" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2903,6 +3071,7 @@
       }
     },
     "Automatically check for updates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3003,6 +3172,7 @@
       }
     },
     "Automatically download updates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3202,7 +3372,30 @@
         }
       }
     },
+    "Backward 15s" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后退 15 秒"
+          }
+        }
+      }
+    },
+    "Based on Boring Notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于 Boring Notch"
+          }
+        }
+      }
+    },
     "Battery" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3303,6 +3496,7 @@
       }
     },
     "Battery Information" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3403,6 +3597,7 @@
       }
     },
     "Battery Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3503,6 +3698,7 @@
       }
     },
     "Battery Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3603,6 +3799,7 @@
       }
     },
     "Boost your productivity with Clipboard Manager" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3703,6 +3900,7 @@
       }
     },
     "Boring Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3803,6 +4001,7 @@
       }
     },
     "boring.notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3903,6 +4102,7 @@
       }
     },
     "Calendar" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4003,6 +4203,7 @@
       }
     },
     "Calendar access is denied. Please enable it in System Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4103,6 +4304,7 @@
       }
     },
     "Calendars" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4303,6 +4505,7 @@
       }
     },
     "Charging" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4403,6 +4606,7 @@
       }
     },
     "Charging on Hold: Desktop Mode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4503,6 +4707,7 @@
       }
     },
     "Check for Updates…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4698,6 +4903,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "选择音乐来源"
+          }
+        }
+      }
+    },
+    "Choose any" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可多选"
           }
         }
       }
@@ -5003,6 +5219,7 @@
       }
     },
     "Circle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5098,6 +5315,64 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "圆形"
+          }
+        }
+      }
+    },
+    "Claude asks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 想问你"
+          }
+        }
+      }
+    },
+    "Claude Code" : {
+
+    },
+    "Clawd has a question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clawd 有问题要问你"
+          }
+        }
+      }
+    },
+    "Clawd needs permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clawd 需要授权"
+          }
+        }
+      }
+    },
+    "Clawd session complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clawd 会话已完成"
+          }
+        }
+      }
+    },
+    "Clear Saved Lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除已保存的歌词"
           }
         }
       }
@@ -5302,7 +5577,19 @@
         }
       }
     },
+    "Closed notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起的刘海"
+          }
+        }
+      }
+    },
     "Closed Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5398,6 +5685,64 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Closed Notch"
+          }
+        }
+      }
+    },
+    "Codex" : {
+
+    },
+    "Codex asks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 想问你"
+          }
+        }
+      }
+    },
+    "Codex has a question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 有问题要问你"
+          }
+        }
+      }
+    },
+    "Codex needs permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 需要授权"
+          }
+        }
+      }
+    },
+    "Codex runs a new hook only after you trust it. After turning this on, open /hooks in Codex, or Settings > Hooks in the Codex app, and trust the EncoreNotch hooks. With notch approvals on, Codex's multiple-choice questions can be answered in the notch too: the question is skipped and the answer reaches Codex as the reason." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 只会运行你信任过的新钩子。开启后，请在 Codex 里输入 /hooks（Codex App 中是「设置 > Hooks」），信任 EncoreNotch 的钩子。开启刘海批准后，Codex 的选择题也可以在刘海里回答：Codex 那边的提问会被跳过，答案作为原因交给 Codex。"
+          }
+        }
+      }
+    },
+    "Codex task complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 任务已完成"
           }
         }
       }
@@ -5702,6 +6047,39 @@
         }
       }
     },
+    "Compacting conversation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在压缩对话"
+          }
+        }
+      }
+    },
+    "Connects directly to the Apple Music app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接连接 Apple Music 应用。"
+          }
+        }
+      }
+    },
+    "Connects directly to the Spotify app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接连接 Spotify 应用。"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "ar" : {
@@ -5998,6 +6376,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "圆角半径"
+          }
+        }
+      }
+    },
+    "Could not search. Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索失败，请检查网络后重试。"
           }
         }
       }
@@ -6902,6 +7291,17 @@
         }
       }
     },
+    "Deny" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒绝"
+          }
+        }
+      }
+    },
     "Description" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7205,7 +7605,19 @@
         }
       }
     },
+    "Displays a floating Dynamic Island pill on non-built-in displays. The built-in display keeps the standard notch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在非内建屏（外接显示器）上显示悬浮灵动岛，内建屏幕仍保持标准刘海样式。"
+          }
+        }
+      }
+    },
     "Download" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7706,7 +8118,19 @@
         }
       }
     },
+    "Dynamic Island" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灵动岛"
+          }
+        }
+      }
+    },
     "Easily copy, store, and manage your most-used content. Upgrade now for advanced features like multi-item storage and quick access!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7906,6 +8330,50 @@
         }
       }
     },
+    "Edit Lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑歌词"
+          }
+        }
+      }
+    },
+    "Edit lyrics for this song" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑这首歌的歌词"
+          }
+        }
+      }
+    },
+    "Edit Lyrics…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑歌词…"
+          }
+        }
+      }
+    },
+    "Empty slot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空槽位"
+          }
+        }
+      }
+    },
     "Enable blur effect behind album art" : {
       "localizations" : {
         "ar" : {
@@ -8007,6 +8475,7 @@
       }
     },
     "Enable boring mirror" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8208,6 +8677,7 @@
       }
     },
     "Enable glowing effect" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8607,7 +9077,22 @@
         }
       }
     },
+    "EncoreNotch" : {
+
+    },
+    "EncoreNotch is a modified version of Boring Notch by TheBoredTeam, licensed under GPL-3.0." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EncoreNotch 是 TheBoredTeam 开发的 Boring Notch 的修改版本，以 GPL-3.0 许可发布。"
+          }
+        }
+      }
+    },
     "Enhance your experience with HUDs" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8708,6 +9193,7 @@
       }
     },
     "Enjoy your free time!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9108,6 +9594,50 @@
         }
       }
     },
+    "External display style" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非内建屏样式"
+          }
+        }
+      }
+    },
+    "Failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
+          }
+        }
+      }
+    },
+    "Failed: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败：%@"
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏"
+          }
+        }
+      }
+    },
     "Files dropped on the shelf will be shared via this service" : {
       "localizations" : {
         "ar" : {
@@ -9304,6 +9834,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "完成"
+          }
+        }
+      }
+    },
+    "Follow System" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "Forward 15s" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前进 15 秒"
           }
         }
       }
@@ -9609,6 +10161,7 @@
       }
     },
     "GitHub" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9809,6 +10362,7 @@
       }
     },
     "Gradient" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9909,6 +10463,7 @@
       }
     },
     "Hide all-day events" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10009,6 +10564,7 @@
       }
     },
     "Hide completed reminders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10509,6 +11065,7 @@
       }
     },
     "Hierarchical" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10609,6 +11166,7 @@
       }
     },
     "High" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10704,6 +11262,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "高"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主页"
           }
         }
       }
@@ -10909,6 +11478,7 @@
       }
     },
     "HUD style" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11009,6 +11579,7 @@
       }
     },
     "HUDs" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11108,7 +11679,19 @@
         }
       }
     },
+    "Import File…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入文件…"
+          }
+        }
+      }
+    },
     "In progress" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11209,6 +11792,7 @@
       }
     },
     "Inline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11409,6 +11993,50 @@
         }
       }
     },
+    "Instrumental" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纯音乐"
+          }
+        }
+      }
+    },
+    "Island top margin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灵动岛顶部间距"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "Launch at login" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时启动"
+          }
+        }
+      }
+    },
     "Layout Preview" : {
       "localizations" : {
         "ar" : {
@@ -11505,6 +12133,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "布局预览"
+          }
+        }
+      }
+    },
+    "Line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐行"
+          }
+        }
+      }
+    },
+    "Loading lyrics…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载歌词…"
           }
         }
       }
@@ -11610,6 +12260,7 @@
       }
     },
     "Low" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11710,6 +12361,7 @@
       }
     },
     "Low Power Mode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11809,7 +12461,41 @@
         }
       }
     },
+    "Lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词"
+          }
+        }
+      }
+    },
+    "Lyrics offset: %@s" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词偏移：%@ 秒"
+          }
+        }
+      }
+    },
+    "Lyrics unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词暂不可用"
+          }
+        }
+      }
+    },
     "Made with 🫶🏻 by not so boring not.people" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11910,6 +12596,7 @@
       }
     },
     "Mark as complete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12010,6 +12697,7 @@
       }
     },
     "Mark as incomplete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12105,6 +12793,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "标记为未完成"
+          }
+        }
+      }
+    },
+    "Mascot (Clawd or Codex's ring)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形象（Clawd 或 Codex 的圆圈）"
+          }
+        }
+      }
+    },
+    "Match album art" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匹配专辑封面"
           }
         }
       }
@@ -12410,6 +13120,7 @@
       }
     },
     "Max Capacity: %lld%%" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13010,6 +13721,7 @@
       }
     },
     "Medium" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13110,6 +13822,7 @@
       }
     },
     "Mic %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13210,6 +13923,7 @@
       }
     },
     "Mirror" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13310,6 +14024,7 @@
       }
     },
     "Mirror shape" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13409,7 +14124,19 @@
         }
       }
     },
+    "Monitors Antigravity sessions via global lifecycle hooks in ~/.gemini/config/hooks.json. Hooks only record session activity and never block or approve tool calls." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 ~/.gemini/config/hooks.json 中的全局生命周期钩子监控 Antigravity 会话。钩子仅记录会话活动，不会拦截或自动批准任何工具调用。"
+          }
+        }
+      }
+    },
     "More" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13610,6 +14337,7 @@
       }
     },
     "muted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13710,6 +14438,7 @@
       }
     },
     "Muted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13909,6 +14638,28 @@
         }
       }
     },
+    "Needs approval for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 需要批准"
+          }
+        }
+      }
+    },
+    "Needs your input" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要你操作"
+          }
+        }
+      }
+    },
     "Never hide" : {
       "localizations" : {
         "ar" : {
@@ -14005,6 +14756,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "永不隐藏"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首"
+          }
+        }
+      }
+    },
+    "No active agent sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有活跃的 Agent 会话"
           }
         }
       }
@@ -14210,6 +14983,7 @@
       }
     },
     "No events" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14310,6 +15084,7 @@
       }
     },
     "No events today" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14510,7 +15285,30 @@
         }
       }
     },
+    "No lyrics found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到歌词"
+          }
+        }
+      }
+    },
+    "No results. Try the title in its original language, or leave the artist empty." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有结果。可以试试原语言的歌名，或者把艺人留空。"
+          }
+        }
+      }
+    },
     "Not Now" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15010,7 +15808,19 @@
         }
       }
     },
+    "Nothing is playing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前没有播放歌曲"
+          }
+        }
+      }
+    },
     "Open Calendar Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15110,7 +15920,19 @@
         }
       }
     },
+    "Open Lyrics Window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开歌词窗口"
+          }
+        }
+      }
+    },
     "Open Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15311,6 +16133,7 @@
       }
     },
     "Open Reminder Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15510,7 +16333,19 @@
         }
       }
     },
+    "Open the lyrics window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开歌词窗口"
+          }
+        }
+      }
+    },
     "Option key behaviour" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15606,6 +16441,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Option key behaviour"
+          }
+        }
+      }
+    },
+    "Paste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴"
+          }
+        }
+      }
+    },
+    "Paste LRC text with timestamps for synced lyrics, or plain text." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴带时间标签的 LRC 可以同步显示，也可以粘贴纯文本。"
           }
         }
       }
@@ -15710,7 +16567,30 @@
         }
       }
     },
+    "Play/Pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放/暂停"
+          }
+        }
+      }
+    },
+    "Player tinting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器着色"
+          }
+        }
+      }
+    },
     "Plugged In" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15806,6 +16686,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已插入"
+          }
+        }
+      }
+    },
+    "Positive shows lyrics earlier. Hover the lyrics in the notch to adjust one song." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正值让歌词提前显示。将鼠标移到岛上的歌词可单独调整某首歌。"
           }
         }
       }
@@ -15910,7 +16801,19 @@
         }
       }
     },
+    "Previous" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一首"
+          }
+        }
+      }
+    },
     "Progress bar style" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16410,6 +17313,17 @@
         }
       }
     },
+    "Ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就绪"
+          }
+        }
+      }
+    },
     "Release name" : {
       "localizations" : {
         "ar" : {
@@ -16611,6 +17525,7 @@
       }
     },
     "Reminder access is denied. Please enable it in System Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16711,6 +17626,7 @@
       }
     },
     "Reminders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16910,7 +17826,30 @@
         }
       }
     },
+    "Remove My Lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除我的歌词"
+          }
+        }
+      }
+    },
+    "Repeat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "循环播放"
+          }
+        }
+      }
+    },
     "Replace system HUD" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17011,6 +17950,7 @@
       }
     },
     "Replaces the standard macOS volume, display brightness, and keyboard brightness HUDs with a custom design." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17111,6 +18051,7 @@
       }
     },
     "Request Accessibility" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17206,6 +18147,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Request Accessibility"
+          }
+        }
+      }
+    },
+    "Requires a third-party client with API plugin enabled." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要已启用 API 插件的第三方客户端。"
+          }
+        }
+      }
+    },
+    "Reset this song's offset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置这首歌的偏移"
           }
         }
       }
@@ -17412,6 +18375,7 @@
       }
     },
     "Restart Boring Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17507,6 +18471,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "重启 Boring Notch"
+          }
+        }
+      }
+    },
+    "Restart EncoreNotch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 EncoreNotch"
           }
         }
       }
@@ -17608,6 +18583,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "运行中"
+          }
+        }
+      }
+    },
+    "Running %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在运行 %@"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
+          }
+        }
+      }
+    },
+    "Search Online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在线搜索"
           }
         }
       }
@@ -18213,6 +19232,7 @@
       }
     },
     "Show battery indicator" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18313,6 +19333,7 @@
       }
     },
     "Show battery percentage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18413,6 +19434,7 @@
       }
     },
     "Show calendar" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18613,6 +19635,7 @@
       }
     },
     "Show HUD in open notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18712,7 +19735,52 @@
         }
       }
     },
+    "Show live Antigravity sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Antigravity 实时会话"
+          }
+        }
+      }
+    },
+    "Show live Claude Code sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Claude Code 实时会话"
+          }
+        }
+      }
+    },
+    "Show live Codex sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Codex 实时会话"
+          }
+        }
+      }
+    },
+    "Show lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示歌词"
+          }
+        }
+      }
+    },
     "Show lyrics below artist name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18808,6 +19876,39 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Show lyrics below artist name"
+          }
+        }
+      }
+    },
+    "Show lyrics earlier for this song" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让这首歌的歌词提前显示"
+          }
+        }
+      }
+    },
+    "Show lyrics later for this song" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让这首歌的歌词延后显示"
+          }
+        }
+      }
+    },
+    "Show Lyrics Window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示歌词窗口"
           }
         }
       }
@@ -19213,6 +20314,7 @@
       }
     },
     "Show percentage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19313,6 +20415,7 @@
       }
     },
     "Show power status icons" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19413,6 +20516,7 @@
       }
     },
     "Show power status notifications" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19708,6 +20812,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放变化时显示预览"
+          }
+        }
+      }
+    },
+    "Show the current line below the closed notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在收起的刘海下方显示当前歌词"
+          }
+        }
+      }
+    },
+    "Shuffle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随机播放"
           }
         }
       }
@@ -20013,6 +21139,7 @@
       }
     },
     "Software updates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20213,6 +21340,7 @@
       }
     },
     "Square" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20308,6 +21436,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "方形"
+          }
+        }
+      }
+    },
+    "Standard Notch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准刘海"
+          }
+        }
+      }
+    },
+    "Status mark (asterisk or dot)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态标记（星号或圆点）"
           }
         }
       }
@@ -20409,6 +21559,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已停止"
+          }
+        }
+      }
+    },
+    "Submit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交"
           }
         }
       }
@@ -20714,7 +21875,63 @@
         }
       }
     },
+    "Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本"
+          }
+        }
+      }
+    },
+    "The notch shows the first line of each prompt and the command or file being worked on. These stay in memory and are never written to disk; tool output is never read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刘海会显示每条提示词的第一行，以及正在运行的命令或编辑的文件。这些只保存在内存里，不会写入文件；工具的输出不会被读取。"
+          }
+        }
+      }
+    },
+    "These lyrics have line timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份歌词带逐行时间"
+          }
+        }
+      }
+    },
+    "These lyrics have word timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份歌词带逐字时间"
+          }
+        }
+      }
+    },
+    "This song is using lyrics you chose." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这首歌正在使用你选择的歌词。"
+          }
+        }
+      }
+    },
     "Time to Full Charge: %lld min" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20815,6 +22032,7 @@
       }
     },
     "Tint progress bar with accent color" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20910,6 +22128,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tint progress bar with accent color"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌名"
           }
         }
       }
@@ -21216,6 +22445,7 @@
       }
     },
     "Unlock advanced features and improve your experience. Upgrade now for more customizations!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21316,6 +22546,7 @@
       }
     },
     "unmuted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21416,6 +22647,7 @@
       }
     },
     "Unmuted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21611,6 +22843,17 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "升级至 Pro"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用"
           }
         }
       }
@@ -22215,6 +23458,28 @@
         }
       }
     },
+    "Volume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音量"
+          }
+        }
+      }
+    },
+    "Wants to use %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想要使用 %@"
+          }
+        }
+      }
+    },
     "Welcome" : {
       "localizations" : {
         "ar" : {
@@ -22315,6 +23580,17 @@
         }
       }
     },
+    "What this changes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会改动什么"
+          }
+        }
+      }
+    },
     "What's New" : {
       "localizations" : {
         "ar" : {
@@ -22411,6 +23687,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "更新内容"
+          }
+        }
+      }
+    },
+    "While music plays, show" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放音乐时显示"
+          }
+        }
+      }
+    },
+    "White" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白色"
           }
         }
       }
@@ -22611,6 +23909,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "窗口行为"
+          }
+        }
+      }
+    },
+    "With notch approvals off, hooks only report session activity and never approve or block anything. Hooks do nothing while this app is not running." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭刘海批准时，hook 只上报会话状态，不会批准或拦截任何操作。本应用未运行时，hook 不起作用。"
+          }
+        }
+      }
+    },
+    "With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, the agent's normal permission prompt takes over. Deny rules still apply." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启刘海批准后，权限请求最多等待你 90 秒。灵动岛会略微变大来提醒你，点击它即可回答。选择题也可以直接在那里作答。点击“允许一次”会执行显示的操作。如果没有回应，将转回 Agent 原有的授权流程。拒绝规则依然有效。"
+          }
+        }
+      }
+    },
+    "With the mascot, Clawd or Codex's ring works in the spectrum's place and puts it back when a task completes. With the status mark, the mascot takes the whole island only to ask for permission or announce a completed task." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择形象时，Clawd 或 Codex 的圆圈会在频谱的位置工作，任务完成后再把频谱放回去。选择状态标记时，形象只在请求授权或宣布任务完成时占用整个灵动岛。"
+          }
+        }
+      }
+    },
+    "Word" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐字"
+          }
+        }
+      }
+    },
+    "Working" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行中"
+          }
+        }
+      }
+    },
+    "Works with most media apps, including browsers, to detect what's playing. Note: This may be removed in a future macOS version." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于大多数媒体应用（包括浏览器），可检测正在播放的内容。注意：在部分 macOS 版本上可能不可用。"
           }
         }
       }
@@ -23015,1157 +24379,68 @@
         }
       }
     },
-    "%@ wants to use %@" : {
+    "QQ Music" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 想要使用 %2$@"
+            "value" : "QQ 音乐"
           }
         }
       }
     },
-    "Add Lyrics…" : {
+    "Connects to the QQ Music app and ignores other media sources." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加歌词…"
+            "value" : "定向连接 QQ 音乐客户端，不受浏览器视频等其他媒体源干扰。"
           }
         }
       }
     },
-    "Allow once" : {
+    "Antigravity asks" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许一次"
+            "value" : "Antigravity 想问你"
           }
         }
       }
     },
-    "Approve permission requests from the notch" : {
+    "Answer in Antigravity" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在刘海上批准权限请求"
+            "value" : "回 Antigravity 回答"
           }
         }
       }
     },
-    "Artist" : {
+    "Answer multiple-choice questions from the notch" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "艺人"
+            "value" : "在刘海中回答选择题"
           }
         }
       }
     },
-    "Based on Boring Notch" : {
+    "Monitors Antigravity sessions via ~/.gemini/config/hooks.json. Only ask_question multiple-choice prompts are intercepted so Antigravity's Auto-approval mode is never disrupted; passing or timing out opens Antigravity's normal prompt." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基于 Boring Notch"
-          }
-        }
-      }
-    },
-    "Clear Saved Lyrics" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清除已保存的歌词"
-          }
-        }
-      }
-    },
-    "Compacting conversation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在压缩对话"
-          }
-        }
-      }
-    },
-    "Could not search. Check your connection and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜索失败，请检查网络后重试。"
-          }
-        }
-      }
-    },
-    "Deny" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拒绝"
-          }
-        }
-      }
-    },
-    "Edit Lyrics" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑歌词"
-          }
-        }
-      }
-    },
-    "Edit Lyrics…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑歌词…"
-          }
-        }
-      }
-    },
-    "Edit lyrics for this song" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑这首歌的歌词"
-          }
-        }
-      }
-    },
-    "Failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "失败"
-          }
-        }
-      }
-    },
-    "Failed: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "失败：%@"
-          }
-        }
-      }
-    },
-    "Follow System" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跟随系统"
-          }
-        }
-      }
-    },
-    "Home" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主页"
-          }
-        }
-      }
-    },
-    "Import File…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入文件…"
-          }
-        }
-      }
-    },
-    "Instrumental" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "纯音乐"
-          }
-        }
-      }
-    },
-    "Language" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "语言"
-          }
-        }
-      }
-    },
-    "Line" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "逐行"
-          }
-        }
-      }
-    },
-    "Loading lyrics…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在加载歌词…"
-          }
-        }
-      }
-    },
-    "Lyrics" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歌词"
-          }
-        }
-      }
-    },
-    "Lyrics offset: %@s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歌词偏移：%@ 秒"
-          }
-        }
-      }
-    },
-    "Lyrics unavailable" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歌词暂不可用"
-          }
-        }
-      }
-    },
-    "EncoreNotch is a modified version of Boring Notch by TheBoredTeam, licensed under GPL-3.0." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EncoreNotch 是 TheBoredTeam 开发的 Boring Notch 的修改版本，以 GPL-3.0 许可发布。"
-          }
-        }
-      }
-    },
-    "Needs approval for %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 需要批准"
-          }
-        }
-      }
-    },
-    "Needs your input" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要你操作"
-          }
-        }
-      }
-    },
-    "No lyrics found" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未找到歌词"
-          }
-        }
-      }
-    },
-    "No results. Try the title in its original language, or leave the artist empty." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有结果。可以试试原语言的歌名，或者把艺人留空。"
-          }
-        }
-      }
-    },
-    "Nothing is playing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当前没有播放歌曲"
-          }
-        }
-      }
-    },
-    "Open Lyrics Window" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开歌词窗口"
-          }
-        }
-      }
-    },
-    "Open the lyrics window" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开歌词窗口"
-          }
-        }
-      }
-    },
-    "Paste" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "粘贴"
-          }
-        }
-      }
-    },
-    "Paste LRC text with timestamps for synced lyrics, or plain text." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "粘贴带时间标签的 LRC 可以同步显示，也可以粘贴纯文本。"
-          }
-        }
-      }
-    },
-    "Positive shows lyrics earlier. Hover the lyrics in the notch to adjust one song." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正值让歌词提前显示。将鼠标移到岛上的歌词可单独调整某首歌。"
-          }
-        }
-      }
-    },
-    "Ready" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "就绪"
-          }
-        }
-      }
-    },
-    "Remove My Lyrics" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除我的歌词"
-          }
-        }
-      }
-    },
-    "Reset this song's offset" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重置这首歌的偏移"
-          }
-        }
-      }
-    },
-    "Restart EncoreNotch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重启 EncoreNotch"
-          }
-        }
-      }
-    },
-    "Running %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在运行 %@"
-          }
-        }
-      }
-    },
-    "Save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存"
-          }
-        }
-      }
-    },
-    "Search" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜索"
-          }
-        }
-      }
-    },
-    "Search Online" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在线搜索"
-          }
-        }
-      }
-    },
-    "Show Lyrics Window" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示歌词窗口"
-          }
-        }
-      }
-    },
-    "Show live Claude Code sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示 Claude Code 实时会话"
-          }
-        }
-      }
-    },
-    "Show lyrics" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示歌词"
-          }
-        }
-      }
-    },
-    "Show lyrics earlier for this song" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让这首歌的歌词提前显示"
-          }
-        }
-      }
-    },
-    "Show lyrics later for this song" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让这首歌的歌词延后显示"
-          }
-        }
-      }
-    },
-    "Show the current line below the closed notch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在收起的刘海下方显示当前歌词"
-          }
-        }
-      }
-    },
-    "Text" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文本"
-          }
-        }
-      }
-    },
-    "These lyrics have line timing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这份歌词带逐行时间"
-          }
-        }
-      }
-    },
-    "These lyrics have word timing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这份歌词带逐字时间"
-          }
-        }
-      }
-    },
-    "This song is using lyrics you chose." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这首歌正在使用你选择的歌词。"
-          }
-        }
-      }
-    },
-    "Title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歌名"
-          }
-        }
-      }
-    },
-    "Use" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用"
-          }
-        }
-      }
-    },
-    "What this changes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这会改动什么"
-          }
-        }
-      }
-    },
-    "With notch approvals off, hooks only report session activity and never approve or block anything. Hooks do nothing while this app is not running." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭刘海批准时，hook 只上报会话状态，不会批准或拦截任何操作。本应用未运行时，hook 不起作用。"
-          }
-        }
-      }
-    },
-    "Word" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "逐字"
-          }
-        }
-      }
-    },
-    "Working" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "运行中"
-          }
-        }
-      }
-    },
-    "Launch at login" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登录时启动"
-          }
-        }
-      }
-    },
-    "Player tinting" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "播放器着色"
-          }
-        }
-      }
-    },
-    "Shuffle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "随机播放"
-          }
-        }
-      }
-    },
-    "Previous" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上一首"
-          }
-        }
-      }
-    },
-    "Play/Pause" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "播放/暂停"
-          }
-        }
-      }
-    },
-    "Next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下一首"
-          }
-        }
-      }
-    },
-    "Repeat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "循环播放"
-          }
-        }
-      }
-    },
-    "Volume" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音量"
-          }
-        }
-      }
-    },
-    "Favorite" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收藏"
-          }
-        }
-      }
-    },
-    "Backward 15s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "后退 15 秒"
-          }
-        }
-      }
-    },
-    "Forward 15s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前进 15 秒"
-          }
-        }
-      }
-    },
-    "Empty slot" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空槽位"
-          }
-        }
-      }
-    },
-    "White" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "白色"
-          }
-        }
-      }
-    },
-    "Match album art" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匹配专辑封面"
-          }
-        }
-      }
-    },
-    "Connects directly to the Spotify app." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直接连接 Spotify 应用。"
-          }
-        }
-      }
-    },
-    "Connects directly to the Apple Music app." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直接连接 Apple Music 应用。"
-          }
-        }
-      }
-    },
-    "Requires a third-party client with API plugin enabled." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要已启用 API 插件的第三方客户端。"
-          }
-        }
-      }
-    },
-    "Works with most media apps, including browsers, to detect what's playing. Note: This may be removed in a future macOS version." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "适用于大多数媒体应用（包括浏览器），可检测正在播放的内容。注意：在部分 macOS 版本上可能不可用。"
-          }
-        }
-      }
-    },
-    "Clawd has a question" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clawd 有问题要问你"
-          }
-        }
-      }
-    },
-    "Clawd needs permission" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clawd 需要授权"
-          }
-        }
-      }
-    },
-    "Clawd session complete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clawd 会话已完成"
-          }
-        }
-      }
-    },
-    "Closed notch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收起的刘海"
-          }
-        }
-      }
-    },
-    "While music plays, show" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "播放音乐时显示"
-          }
-        }
-      }
-    },
-    "%@ asks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 想问你"
-          }
-        }
-      }
-    },
-    "Choose any" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可多选"
-          }
-        }
-      }
-    },
-    "Answer in terminal" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在终端里回答"
-          }
-        }
-      }
-    },
-    "Submit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提交"
-          }
-        }
-      }
-    },
-    "Wants to use %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想要使用 %@"
-          }
-        }
-      }
-    },
-    "Claude asks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude 想问你"
-          }
-        }
-      }
-    },
-    "Agent monitoring" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agent 监控"
-          }
-        }
-      }
-    },
-    "No active agent sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有活跃的 Agent 会话"
-          }
-        }
-      }
-    },
-    "Show live Codex sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示 Codex 实时会话"
-          }
-        }
-      }
-    },
-    "Codex has a question" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codex 有问题要问你"
-          }
-        }
-      }
-    },
-    "Codex needs permission" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codex 需要授权"
-          }
-        }
-      }
-    },
-    "Codex task complete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codex 任务已完成"
-          }
-        }
-      }
-    },
-    "Mascot (Clawd or Codex's ring)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "形象（Clawd 或 Codex 的圆圈）"
-          }
-        }
-      }
-    },
-    "Status mark (asterisk or dot)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "状态标记（星号或圆点）"
-          }
-        }
-      }
-    },
-    "With the mascot, Clawd or Codex's ring works in the spectrum's place and puts it back when a task completes. With the status mark, the mascot takes the whole island only to ask for permission or announce a completed task." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择形象时，Clawd 或 Codex 的圆圈会在频谱的位置工作，任务完成后再把频谱放回去。选择状态标记时，形象只在请求授权或宣布任务完成时占用整个灵动岛。"
-          }
-        }
-      }
-    },
-    "%@: adds hook entries to %@ and backs the file up to %@ before each change. Your other settings and hooks are kept. Turning this off removes only the entries added here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：会在 %2$@ 中加入钩子条目，每次修改前把原文件备份到 %3$@。你的其他设置和钩子都会保留，关闭时只删除这里加入的条目。"
-          }
-        }
-      }
-    },
-    "The notch shows the first line of each prompt and the command or file being worked on. These stay in memory and are never written to disk; tool output is never read." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刘海会显示每条提示词的第一行，以及正在运行的命令或编辑的文件。这些只保存在内存里，不会写入文件；工具的输出不会被读取。"
-          }
-        }
-      }
-    },
-    "Answer in Codex" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Codex 里回答"
-          }
-        }
-      }
-    },
-    "Codex runs a new hook only after you trust it. After turning this on, open /hooks in Codex, or Settings > Hooks in the Codex app, and trust the EncoreNotch hooks. With notch approvals on, Codex's multiple-choice questions can be answered in the notch too: the question is skipped and the answer reaches Codex as the reason." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codex 只会运行你信任过的新钩子。开启后，请在 Codex 里输入 /hooks（Codex App 中是「设置 > Hooks」），信任 EncoreNotch 的钩子。开启刘海批准后，Codex 的选择题也可以在刘海里回答：Codex 那边的提问会被跳过，答案作为原因交给 Codex。"
-          }
-        }
-      }
-    },
-    "With notch approvals on, a permission request waits up to 90 seconds for your answer. The island grows to announce it; click it to answer. Multiple-choice questions can be answered there too. Clicking Allow once runs the action shown. Without an answer, the agent's normal permission prompt takes over. Deny rules still apply." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启刘海批准后，权限请求最多等待你 90 秒。灵动岛会略微变大来提醒你，点击它即可回答。选择题也可以直接在那里作答。点击“允许一次”会执行显示的操作。如果没有回应，将转回 Agent 原有的授权流程。拒绝规则依然有效。"
-          }
-        }
-      }
-    },
-    "Codex asks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codex 想问你"
-          }
-        }
-      }
-    },
-    "Agents" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agent"
+            "value" : "通过 ~/.gemini/config/hooks.json 监控 Antigravity 会话。仅拦截 ask_question 选择题，不会干扰 Antigravity 的自动审批模式；超时或交回原端时会正常弹出 Antigravity 的原生问答框。"
           }
         }
       }

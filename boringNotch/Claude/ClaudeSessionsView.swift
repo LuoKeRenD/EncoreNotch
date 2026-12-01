@@ -10,9 +10,10 @@ import SwiftUI
 struct ClaudeSessionsView: View {
     @ObservedObject private var claude = ClaudeMonitor.app
     @ObservedObject private var codex = ClaudeMonitor.codex
+    @ObservedObject private var antigravity = ClaudeMonitor.antigravity
 
     var body: some View {
-        if [claude, codex].allSatisfy({ $0.sessions.isEmpty && $0.pendingApprovals.isEmpty }) {
+        if [claude, codex, antigravity].allSatisfy({ $0.sessions.isEmpty && $0.pendingApprovals.isEmpty }) {
             VStack(spacing: 6) {
                 Image(systemName: "terminal")
                     .font(.title2)
@@ -26,6 +27,7 @@ struct ClaudeSessionsView: View {
                 LazyVStack(spacing: 8) {
                     AgentSessionsSection(monitor: claude)
                     AgentSessionsSection(monitor: codex)
+                    AgentSessionsSection(monitor: antigravity)
                 }
                 .padding(.top, 8)
             }
@@ -177,7 +179,15 @@ private struct ClaudeQuestionCard: View {
                         .frame(width: 14)
                 }
                 Group {
-                    if embedded { if agent == .codex { Text("Codex asks") } else { Text("Claude asks") } } else { Text("\(identity.map { "\(request.projectName(or: agent.displayName)) · \($0)" } ?? request.projectName(or: agent.displayName)) asks") }
+                    if embedded {
+                        switch agent {
+                        case .claude: Text("Claude asks")
+                        case .codex: Text("Codex asks")
+                        case .antigravity: Text("Antigravity asks")
+                        }
+                    } else {
+                        Text("\(identity.map { "\(request.projectName(or: agent.displayName)) · \($0)" } ?? request.projectName(or: agent.displayName)) asks")
+                    }
                 }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -221,7 +231,12 @@ private struct ClaudeQuestionCard: View {
                 Button {
                     onDecision(.pass)
                 } label: {
-                    capsule(agent == .codex ? "Answer in Codex" : "Answer in terminal", fill: Color.white.opacity(0.14))
+                    let fallbackLabel: LocalizedStringKey = switch agent {
+                    case .claude: "Answer in terminal"
+                    case .codex: "Answer in Codex"
+                    case .antigravity: "Answer in Antigravity"
+                    }
+                    capsule(fallbackLabel, fill: Color.white.opacity(0.14))
                 }
                 .buttonStyle(.plain)
                 .disabled(!armed)
@@ -334,13 +349,13 @@ private struct ClaudeSessionRow: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .layoutPriority(1)
-                    if agent == .codex {
-                        // Claude Code sessions stay unlabelled, as before Codex was added.
+                    if agent == .codex || agent == .antigravity {
+                        // Claude Code sessions stay unlabelled, as before other agents were added.
                         Text(agent.displayName)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.black)
                             .padding(.horizontal, 5)
-                            .background(Capsule().fill(Color(nsColor: codexBlue)))
+                            .background(Capsule().fill(Color(nsColor: agent == .codex ? codexBlue : antigravityViolet)))
                     }
                     if let identity {
                         Text(identity)
@@ -390,17 +405,20 @@ private struct ClaudeSessionRow: View {
     }
 }
 
-/// Settings for monitoring coding agents: Claude Code and Codex.
+/// Settings for monitoring coding agents: Claude Code, Codex, and Antigravity.
 struct AgentSettings: View {
     @ObservedObject private var claude = ClaudeMonitor.app
     @ObservedObject private var codex = ClaudeMonitor.codex
+    @ObservedObject private var antigravity = ClaudeMonitor.antigravity
     @ObservedObject private var coordinator = BoringViewCoordinator.shared
     @Default(.claudeMusicIndicator) private var musicIndicator
 
     private func keys(for agent: AgentKind) -> (enabled: Defaults.Key<Bool>, approvals: Defaults.Key<Bool>) {
-        agent == .codex
-            ? (.codexMonitorEnabled, .codexApprovalsEnabled)
-            : (.claudeMonitorEnabled, .claudeApprovalsEnabled)
+        switch agent {
+        case .claude: return (.claudeMonitorEnabled, .claudeApprovalsEnabled)
+        case .codex: return (.codexMonitorEnabled, .codexApprovalsEnabled)
+        case .antigravity: return (.antigravityMonitorEnabled, .antigravityApprovalsEnabled)
+        }
     }
 
     private func enabled(_ monitor: ClaudeMonitor) -> Binding<Bool> {
@@ -412,7 +430,7 @@ struct AgentSettings: View {
                     monitor.enable()
                 } else {
                     monitor.disable()
-                    let othersRunning = [claude, codex].contains { $0 !== monitor && $0.isEnabled }
+                    let othersRunning = ClaudeMonitor.allMonitors.contains { $0 !== monitor && $0.isEnabled }
                     if !othersRunning, coordinator.currentView == .claude { coordinator.currentView = .home }
                 }
                 Defaults[keys.enabled] = monitor.isEnabled
@@ -463,6 +481,18 @@ struct AgentSettings: View {
             }
 
             Section {
+                Toggle("Show live Antigravity sessions", isOn: enabled(antigravity))
+                Toggle("Answer multiple-choice questions from the notch", isOn: approvals(antigravity))
+                    .disabled(!antigravity.isEnabled)
+                error(of: antigravity)
+            } header: {
+                Text("Antigravity")
+            } footer: {
+                Text("Monitors Antigravity sessions via ~/.gemini/config/hooks.json. Only ask_question multiple-choice prompts are intercepted so Antigravity's Auto-approval mode is never disrupted; passing or timing out opens Antigravity's normal prompt.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Picker("While music plays, show", selection: $musicIndicator) {
                     ForEach(ClaudeMusicIndicator.allCases) { option in
                         Text(option.label).tag(option)
@@ -476,7 +506,7 @@ struct AgentSettings: View {
             }
 
             Section {
-                ForEach([claude, codex], id: \.agent) { monitor in
+                ForEach([claude, codex, antigravity], id: \.agent) { monitor in
                     Text("\(monitor.agent.displayName): adds hook entries to \(monitor.paths.settingsFile.path) and backs the file up to \(monitor.paths.backupDirectory.path) before each change. Your other settings and hooks are kept. Turning this off removes only the entries added here.")
                 }
                 Text("The notch shows the first line of each prompt and the command or file being worked on. These stay in memory and are never written to disk; tool output is never read.")

@@ -113,6 +113,8 @@ struct GeneralSettings: View {
     @Default(.nonNotchHeightMode) var nonNotchHeightMode
     @Default(.notchHeight) var notchHeight
     @Default(.notchHeightMode) var notchHeightMode
+    @Default(.externalDisplayStyle) var externalDisplayStyle
+    @Default(.dynamicIslandTopMargin) var dynamicIslandTopMargin
     @Default(.showOnAllDisplays) var showOnAllDisplays
     @Default(.automaticallySwitchDisplay) var automaticallySwitchDisplay
     @Default(.openNotchOnHover) var openNotchOnHover
@@ -235,8 +237,35 @@ struct GeneralSettings: View {
                             name: Notification.Name.notchHeightChanged, object: nil)
                     }
                 }
+                Picker("External display style", selection: $externalDisplayStyle) {
+                    ForEach(ExternalDisplayStyle.allCases) { style in
+                        Text(LocalizedStringKey(style.rawValue)).tag(style)
+                    }
+                }
+                .onChange(of: externalDisplayStyle) {
+                    NotificationCenter.default.post(
+                        name: Notification.Name.notchHeightChanged, object: nil)
+                }
+                if externalDisplayStyle == .dynamicIsland {
+                    Slider(value: $dynamicIslandTopMargin, in: 0...36, step: 1) {
+                        HStack {
+                            Text("Island top margin")
+                            Spacer()
+                            Text("\(Int(dynamicIslandTopMargin)) pt")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .onChange(of: dynamicIslandTopMargin) {
+                        NotificationCenter.default.post(
+                            name: Notification.Name.notchHeightChanged, object: nil)
+                    }
+                }
             } header: {
                 Text("Notch sizing")
+            } footer: {
+                Text("Displays a floating Dynamic Island pill on non-built-in displays. The built-in display keeps the standard notch.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             NotchBehaviour()
@@ -297,7 +326,7 @@ struct Media: View {
             Section {
                 Picker("Music Source", selection: $mediaController) {
                     ForEach(availableMediaControllers) { controller in
-                        Text(controller.rawValue).tag(controller)
+                        Text(LocalizedStringKey(controller.rawValue)).tag(controller)
                     }
                 }
                 .onChange(of: mediaController) { _, _ in
@@ -410,7 +439,7 @@ struct Media: View {
     // Only show controller options that are available on this macOS version
     private var availableMediaControllers: [MediaControllerType] {
         if MusicManager.shared.isNowPlayingDeprecated {
-            return MediaControllerType.allCases.filter { $0 != .nowPlaying }
+            return MediaControllerType.allCases.filter { $0 != .nowPlaying && $0 != .qqMusic }
         } else {
             return MediaControllerType.allCases
         }

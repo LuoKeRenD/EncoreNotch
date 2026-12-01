@@ -103,8 +103,12 @@ class BoringViewModel: NSObject, ObservableObject {
         return noNotchAndFullscreen ? 0 : closedNotchSize.height
     }
 
+    @MainActor var isDynamicIslandMode: Bool {
+        shouldUseDynamicIslandMode(for: screenUUID)
+    }
+
     var chinHeight: CGFloat {
-        if !Defaults[.hideTitleBar] {
+        if !Defaults[.hideTitleBar] || isDynamicIslandMode {
             return 0
         }
 
@@ -125,11 +129,11 @@ class BoringViewModel: NSObject, ObservableObject {
     func isMouseHovering(position: NSPoint = NSEvent.mouseLocation) -> Bool {
         let screenFrame = getScreenFrame(screenUUID)
         if let frame = screenFrame {
-            
-            let baseY = frame.maxY - notchSize.height
+            let topOffset: CGFloat = isDynamicIslandMode ? dynamicIslandTopOffset : 0
+            let baseY = frame.maxY - topOffset - notchSize.height
             let baseX = frame.midX - notchSize.width / 2
             
-            return position.y >= baseY && position.x >= baseX && position.x <= baseX + notchSize.width
+            return position.y >= baseY && position.y <= frame.maxY - topOffset && position.x >= baseX && position.x <= baseX + notchSize.width
         }
         
         return false

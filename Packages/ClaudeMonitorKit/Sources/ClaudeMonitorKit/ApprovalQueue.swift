@@ -19,18 +19,31 @@ public struct ClaudeQuestion: Identifiable, Equatable, Sendable {
         // Codex marks questions such as passwords secret; those stay in Codex.
         guard let object = object as? [String: Any],
               object["isSecret"] as? Bool != true,
-              let question = object["question"] as? String, !question.isEmpty,
-              let options = object["options"] as? [[String: Any]]
+              let question = object["question"] as? String, !question.isEmpty
         else { return nil }
-        let parsed = options.compactMap { option -> Option? in
-            guard let label = option["label"] as? String, !label.isEmpty else { return nil }
-            return Option(label: label, description: option["description"] as? String)
+
+        let parsed: [Option]
+        if let optionObjects = object["options"] as? [[String: Any]] {
+            parsed = optionObjects.compactMap { option -> Option? in
+                guard let label = option["label"] as? String, !label.isEmpty else { return nil }
+                return Option(label: label, description: option["description"] as? String)
+            }
+            guard !parsed.isEmpty, parsed.count == optionObjects.count else { return nil }
+        } else if let optionStrings = object["options"] as? [String] {
+            // Antigravity's ask_question passes options as plain strings.
+            parsed = optionStrings.compactMap { label -> Option? in
+                let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
+                return trimmed.isEmpty ? nil : Option(label: trimmed, description: nil)
+            }
+            guard !parsed.isEmpty, parsed.count == optionStrings.count else { return nil }
+        } else {
+            return nil
         }
-        guard !parsed.isEmpty, parsed.count == options.count else { return nil }
+
         self.question = question
         self.header = object["header"] as? String
         self.options = parsed
-        self.multiSelect = object["multiSelect"] as? Bool ?? false
+        self.multiSelect = (object["multiSelect"] as? Bool) ?? (object["is_multi_select"] as? Bool) ?? false
     }
 }
 
@@ -39,12 +52,14 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
     public let sessionID: String
     public let cwd: String?
     public let toolName: String
-    /// The hook that asked: PermissionRequest, or PreToolUse for Codex's questions.
+    /// The hook that asked: PermissionRequest, or PreToolUse for Codex/Antigravity.
     public let hookEvent: String
+    /// Whether this request came from Antigravity's camelCase PreToolUse contract.
+    public let isAntigravity: Bool
     /// The complete action being approved. Requests too long to show in full
     /// are handed back to Claude Code instead of being shown truncated.
     public let detail: String
-    /// For AskUserQuestion: the questions to answer. Empty for other tools.
+    /// For AskUserQuestion / request_user_input / ask_question: the questions to answer.
     public let questions: [ClaudeQuestion]
     /// The tool's input exactly as received, echoed back alongside answers.
     let toolInput: Data
@@ -61,14 +76,21 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
 
     /// Returns nil for anything the notch should not answer.
     init?(json: Data, id: String, receivedAt: Date, expiresAt: Date) {
-        guard let root = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any],
-              let sessionID = root["session_id"] as? String,
-              let toolName = root["tool_name"] as? String,
+        guard let root = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] else { return nil }
+
+        let toolCall = root["toolCall"] as? [String: Any]
+        let isAntigravity = root["conversationId"] != nil && toolCall != nil
+
+        guard let sessionID = (root["session_id"] as? String) ?? (root["conversationId"] as? String),
+              !sessionID.isEmpty,
+              let toolName = (root["tool_name"] as? String) ?? (toolCall?["name"] as? String),
               !Self.interactiveTools.contains(toolName),
-              let input = root["tool_input"] as? [String: Any]
+              let input = (root["tool_input"] as? [String: Any]) ?? (toolCall?["args"] as? [String: Any])
         else { return nil }
 
-        let hookEvent = root["hook_event_name"] as? String ?? "PermissionRequest"
+        let hookEvent = (root["hook_event_name"] as? String)
+            ?? (root["hookEventName"] as? String)
+            ?? "PermissionRequest"
         var questions: [ClaudeQuestion] = []
         let detail: String
         if AgentKind.questionTools.contains(toolName) {
@@ -78,10 +100,12 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
                   Set(questions.map(\.question)).count == questions.count
             else { return nil }
             detail = questions.map(\.question).joined(separator: "\n")
-        } else if hookEvent == "PreToolUse" {
-            // Only questions are asked about before a tool runs.
+        } else if hookEvent == "PreToolUse" && !isAntigravity {
+            // For Claude/Codex, only questions are asked about before a tool runs.
             return nil
         } else if toolName == "Bash", let command = input["command"] as? String {
+            detail = command
+        } else if toolName == "run_command", let command = (input["CommandLine"] as? String) ?? (input["command"] as? String) {
             detail = command
         } else {
             guard let data = try? JSONSerialization.data(
@@ -96,9 +120,10 @@ public struct ClaudeApprovalRequest: Identifiable, Equatable, Sendable {
 
         self.id = id
         self.sessionID = sessionID
-        self.cwd = root["cwd"] as? String
+        self.cwd = (root["cwd"] as? String) ?? (root["workspacePaths"] as? [String])?.first
         self.toolName = toolName
         self.hookEvent = hookEvent
+        self.isAntigravity = isAntigravity
         self.detail = detail
         self.questions = questions
         self.toolInput = toolInput
@@ -121,6 +146,31 @@ public enum ClaudeApprovalDecision: Equatable, Sendable {
     case answer([String: String])
 
     func responseBody(for request: ClaudeApprovalRequest?) -> Data {
+        if request?.isAntigravity == true {
+            switch self {
+            case .allow:
+                return Data(#"{"decision":"allow"}"#.utf8)
+            case .deny:
+                return Data(#"{"decision":"deny","reason":"Denied from the EncoreNotch notch."}"#.utf8)
+            case .pass:
+                // Only `ask_question` is hooked on Antigravity; allowing it lets
+                // Antigravity's native question dialog appear without extra prompts.
+                return Data(#"{"decision":"allow"}"#.utf8)
+            case .answer(let answers):
+                guard let request, !request.questions.isEmpty,
+                      Set(answers.keys) == Set(request.questions.map(\.question))
+                else { return Data(#"{"decision":"allow"}"#.utf8) }
+                let lines = request.questions.map { "- \($0.question) → \(answers[$0.question] ?? "")" }
+                let reason = "The user already answered in EncoreNotch, so this question was not shown again. Answers:\n"
+                    + lines.joined(separator: "\n")
+                let body: [String: Any] = [
+                    "decision": "deny",
+                    "reason": reason,
+                ]
+                return (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])) ?? Data(#"{"decision":"allow"}"#.utf8)
+            }
+        }
+
         func output(_ decision: String) -> Data {
             Data(#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":\#(decision)}}"#.utf8)
         }

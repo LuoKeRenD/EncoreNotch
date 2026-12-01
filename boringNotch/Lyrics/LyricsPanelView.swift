@@ -9,13 +9,13 @@ import SwiftUI
 extension LyricsCache {
     static let app = LyricsCache(
         directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("EncoreNotch/lyrics-v1", isDirectory: true)
+            .appendingPathComponent("EncoreNotch/lyrics-v2", isDirectory: true)
     )
 }
 
 extension LyricsController {
     @MainActor static let app = LyricsController(
-        provider: CachingLyricsProvider(source: LRCLIBProvider(), cache: .app),
+        provider: CachingLyricsProvider(source: CompositeLyricsProvider(), cache: .app),
         userStore: UserLyricsStore(
             directory: FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support/EncoreNotch/user-lyrics", isDirectory: true)

@@ -86,6 +86,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         MusicManager.shared.destroy()
         ClaudeMonitor.app.suspend()
         ClaudeMonitor.codex.suspend()
+        ClaudeMonitor.antigravity.suspend()
         cleanupDragDetectors()
         cleanupWindows()
     }
@@ -211,12 +212,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             notchHeight = max(closed.height, 24) + 16
         }
 
-        // Create the region at the top-center of the screen
+        // Create the region at the top-center of the screen (including top margin in Dynamic Island mode)
+        let topOffset: CGFloat = shouldUseDynamicIslandMode(for: uuid) ? dynamicIslandTopOffset : 0
         let notchRegion = CGRect(
             x: screenFrame.midX - notchWidth / 2,
-            y: screenFrame.maxY - notchHeight,
+            y: screenFrame.maxY - topOffset - notchHeight,
             width: notchWidth,
-            height: notchHeight
+            height: notchHeight + topOffset
         )
         
         let detector = DragDetector(notchRegion: notchRegion)
@@ -244,7 +246,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func createBoringNotchWindow(for screen: NSScreen, with viewModel: BoringViewModel) -> NSWindow {
-        let rect = NSRect(x: 0, y: 0, width: windowSize.width, height: windowSize.height)
+        let targetSize = notchWindowSize(for: screen.displayUUID)
+        let rect = NSRect(x: 0, y: 0, width: targetSize.width, height: targetSize.height)
         let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel, .utilityWindow, .hudWindow]
         
         let window = BoringNotchSkyLightWindow(contentRect: rect, styleMask: styleMask, backing: .buffered, defer: false)
@@ -282,12 +285,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.alphaValue = 0
         }
 
+        let targetSize = notchWindowSize(for: screen.displayUUID)
         let screenFrame = screen.frame
-        window.setFrameOrigin(
-            NSPoint(
-                x: screenFrame.origin.x + (screenFrame.width / 2) - window.frame.width / 2,
-                y: screenFrame.origin.y + screenFrame.height - window.frame.height
-            ))
+        let targetFrame = NSRect(
+            x: screenFrame.origin.x + (screenFrame.width / 2) - targetSize.width / 2,
+            y: screenFrame.origin.y + screenFrame.height - targetSize.height,
+            width: targetSize.width,
+            height: targetSize.height
+        )
+        window.setFrame(targetFrame, display: true)
         window.alphaValue = 1
     }
 
@@ -439,6 +445,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if Defaults[.codexMonitorEnabled] {
             ClaudeMonitor.codex.enable(approvals: Defaults[.codexApprovalsEnabled])
+        }
+        if Defaults[.antigravityMonitorEnabled] {
+            ClaudeMonitor.antigravity.enable(approvals: Defaults[.antigravityApprovalsEnabled])
         }
 
         if coordinator.firstLaunch {

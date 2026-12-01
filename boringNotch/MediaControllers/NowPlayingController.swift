@@ -15,6 +15,10 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     }
 
     // MARK: - Properties
+    private let targetBundleIdentifier: String?
+    private var lastObservedBundleID: String = ""
+    private var terminateObserver: Any?
+
     @Published private(set) var playbackState: PlaybackState = .init(
         bundleIdentifier: "com.apple.Music"
     )
@@ -70,7 +74,8 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     private var streamTask: Task<Void, Never>?
 
     // MARK: - Initialization
-    init?() {
+    init?(targetBundleIdentifier: String? = nil) {
+        self.targetBundleIdentifier = targetBundleIdentifier
         guard
             let bundle = CFBundleCreate(
                 kCFAllocatorDefault,
@@ -96,10 +101,29 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         MRMediaRemoteSetRepeatModeFunction = unsafeBitCast(
             MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self)
 
+        if let targetBundleIdentifier {
+            self.playbackState = PlaybackState(bundleIdentifier: targetBundleIdentifier)
+            terminateObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didTerminateApplicationNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                guard let self,
+                      let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                      app.bundleIdentifier == targetBundleIdentifier else { return }
+                var stopped = self.playbackState
+                stopped.isPlaying = false
+                self.playbackState = stopped
+            }
+        }
+
         Task { await setupNowPlayingObserver() }
     }
 
     deinit {
+        if let terminateObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(terminateObserver)
+        }
         streamTask?.cancel()
         
         if let pipeHandler = self.pipeHandler {
@@ -128,30 +152,39 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
 
     // MARK: - Protocol Implementation
     func play() async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSendCommandFunction(0, nil)
     }
 
     func pause() async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSendCommandFunction(1, nil)
     }
 
     func togglePlay() async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSendCommandFunction(2, nil)
     }
 
     func nextTrack() async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSendCommandFunction(4, nil)
     }
 
     func previousTrack() async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSendCommandFunction(5, nil)
     }
 
     func seek(to time: Double) async {
+        guard targetBundleIdentifier == nil || isActive() else { return }
         MRMediaRemoteSetElapsedTimeFunction(time)
     }
 
     func isActive() -> Bool {
+        if let targetBundleIdentifier {
+            return !NSRunningApplication.runningApplications(withBundleIdentifier: targetBundleIdentifier).isEmpty
+        }
         return true
     }
     
@@ -238,10 +271,33 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         let payload = update.payload
         let diff = update.diff ?? false
 
-        var newPlaybackState = PlaybackState(bundleIdentifier: playbackState.bundleIdentifier)
+        if let incomingBundle = payload.parentApplicationBundleIdentifier ?? payload.bundleIdentifier {
+            lastObservedBundleID = incomingBundle
+        } else if !diff {
+            lastObservedBundleID = ""
+        }
+
+        if let targetBundleIdentifier, lastObservedBundleID != targetBundleIdentifier {
+            return
+        }
+
+        var newPlaybackState = PlaybackState(bundleIdentifier: targetBundleIdentifier ?? playbackState.bundleIdentifier)
         
-        newPlaybackState.title = payload.title ?? (diff ? self.playbackState.title : "")
-        newPlaybackState.artist = payload.artist ?? (diff ? self.playbackState.artist : "")
+        var resolvedTitle = payload.title ?? (diff ? self.playbackState.title : "")
+        var resolvedArtist = payload.artist ?? (diff ? self.playbackState.artist : "")
+        if targetBundleIdentifier == "com.tencent.QQMusicMac",
+           resolvedArtist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           let separator = resolvedTitle.range(of: " - ") {
+            let songPart = resolvedTitle[..<separator.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            let artistPart = resolvedTitle[separator.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !songPart.isEmpty && !artistPart.isEmpty {
+                resolvedTitle = songPart
+                resolvedArtist = artistPart
+            }
+        }
+
+        newPlaybackState.title = resolvedTitle
+        newPlaybackState.artist = resolvedArtist
         newPlaybackState.album = payload.album ?? (diff ? self.playbackState.album : "")
         newPlaybackState.duration = payload.duration ?? (diff ? self.playbackState.duration : 0)
         

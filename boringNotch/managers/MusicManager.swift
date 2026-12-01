@@ -138,6 +138,12 @@ class MusicManager: ObservableObject {
             newController = SpotifyController()
         case .youtubeMusic:
             newController = YouTubeMusicController()
+        case .qqMusic:
+            if !self.isNowPlayingDeprecated {
+                newController = NowPlayingController(targetBundleIdentifier: "com.tencent.QQMusicMac")
+            } else {
+                return nil
+            }
         }
 
         // Set up state observation for the new controller
@@ -159,8 +165,8 @@ class MusicManager: ObservableObject {
         let preferredType = Defaults[.mediaController]
         print("Preferred Media Controller: \(preferredType)")
 
-        // If NowPlaying is deprecated but that's the preference, use Apple Music instead
-        let controllerType = (self.isNowPlayingDeprecated && preferredType == .nowPlaying)
+        // If NowPlaying is deprecated and the preference relies on it, fall back to Apple Music
+        let controllerType = (self.isNowPlayingDeprecated && (preferredType == .nowPlaying || preferredType == .qqMusic))
             ? .appleMusic
             : preferredType
 

@@ -61,7 +61,7 @@ private struct LyricsEditorView: View {
     @State private var searchFailed = false
     @State private var pastedText = ""
 
-    private let provider = LRCLIBProvider()
+    private let provider = CompositeLyricsProvider()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -141,7 +141,15 @@ private struct LyricsEditorView: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(result.title).lineLimit(1)
-                Text(result.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(result.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(LocalizedStringKey(result.source))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(.quaternary))
+                }
             }
             Spacer(minLength: 8)
             if let duration = result.duration {

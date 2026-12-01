@@ -70,6 +70,7 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
     case appleMusic = "Apple Music"
     case spotify = "Spotify"
     case youtubeMusic = "YouTube Music"
+    case qqMusic = "QQ Music"
     
     var id: String { self.rawValue }
 }
@@ -104,6 +105,8 @@ extension Defaults.Keys {
     )
     static let nonNotchHeight = Key<CGFloat>("nonNotchHeight", default: 32)
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
+    static let externalDisplayStyle = Key<ExternalDisplayStyle>("externalDisplayStyle", default: .notch)
+    static let dynamicIslandTopMargin = Key<CGFloat>("dynamicIslandTopMargin", default: 6)
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
@@ -160,6 +163,8 @@ extension Defaults.Keys {
     static let claudeApprovalsEnabled = Key<Bool>("claudeApprovalsEnabled", default: false)
     static let codexMonitorEnabled = Key<Bool>("codexMonitorEnabled", default: false)
     static let codexApprovalsEnabled = Key<Bool>("codexApprovalsEnabled", default: false)
+    static let antigravityMonitorEnabled = Key<Bool>("antigravityMonitorEnabled", default: false)
+    static let antigravityApprovalsEnabled = Key<Bool>("antigravityApprovalsEnabled", default: false)
 
     // MARK: Fullscreen Media Detection
     static let hideNotchOption = Key<HideNotchOption>("hideNotchOption", default: .nowPlayingOnly)

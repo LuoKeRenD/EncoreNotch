@@ -36,6 +36,14 @@ public struct ClaudeMonitorPaths: Equatable, Sendable {
             spoolDirectory = supportDirectory.appendingPathComponent("codex-events", isDirectory: true)
             pidFile = supportDirectory.appendingPathComponent("codex-monitor.pid")
             backupDirectory = supportDirectory.appendingPathComponent("codex-hooks-backups", isDirectory: true)
+        case .antigravity:
+            settingsFile = configDirectory.appendingPathComponent("hooks.json")
+            hookScript = supportDirectory.appendingPathComponent("antigravity-hook.sh")
+            approvalScript = supportDirectory.appendingPathComponent("antigravity-approval-hook.sh")
+            approvalDirectory = supportDirectory.appendingPathComponent("antigravity-approvals", isDirectory: true)
+            spoolDirectory = supportDirectory.appendingPathComponent("antigravity-events", isDirectory: true)
+            pidFile = supportDirectory.appendingPathComponent("antigravity-monitor.pid")
+            backupDirectory = supportDirectory.appendingPathComponent("antigravity-hooks-backups", isDirectory: true)
         }
     }
 
@@ -54,6 +62,8 @@ public struct ClaudeMonitorPaths: Equatable, Sendable {
         case .codex:
             config = environment["CODEX_HOME"].map { URL(fileURLWithPath: $0, isDirectory: true) }
                 ?? home.appendingPathComponent(".codex", isDirectory: true)
+        case .antigravity:
+            config = home.appendingPathComponent(".gemini/config", isDirectory: true)
         }
         return ClaudeMonitorPaths(agent: agent, configDirectory: config, supportDirectory: support)
     }
@@ -113,8 +123,20 @@ public struct ClaudeHookInstaller: Sendable {
     public var hookCommand: String { Self.shellQuoted(paths.hookScript.path) }
     public var approvalCommand: String { Self.shellQuoted(paths.approvalScript.path) }
 
+    static let antigravityHookName = "encore-notch"
+    static let antigravityFlatEvents = ["SessionStart", "PreInvocation", "PostInvocation", "Stop"]
+    /// Antigravity has no PermissionRequest hook (PreToolUse fires before its
+    /// own Auto-approval / Always Allow checks), so observation hooks only
+    /// attach to PostToolUse and interactive hooks only match `ask_question`.
+    static let antigravityGroupedEvents = ["PostToolUse"]
+    static let antigravityQuestionMatcher = "^ask_question$"
+
     /// The approval hook is only present in settings while `approvals` is true.
     public func install(approvals: Bool = false) throws {
+        if paths.agent == .antigravity {
+            try installAntigravity(approvals: approvals)
+            return
+        }
         try writeScript(hookScript, to: paths.hookScript)
         if approvals {
             try writeScript(approvalScript, to: paths.approvalScript)
@@ -179,6 +201,10 @@ public struct ClaudeHookInstaller: Sendable {
     }
 
     public func uninstall() throws {
+        if paths.agent == .antigravity {
+            try uninstallAntigravity()
+            return
+        }
         var root = try readSettings()
         var hooks = try hooksObject(in: root)
 
@@ -198,6 +224,136 @@ public struct ClaudeHookInstaller: Sendable {
         try? fm.removeItem(at: paths.approvalScript)
         try? fm.removeItem(at: paths.spoolDirectory)
         try? fm.removeItem(at: paths.approvalDirectory)
+    }
+
+    // MARK: - Antigravity hooks.json
+
+    /// Antigravity's hooks.json maps top-level named hooks to event lists:
+    /// flat handler lists for SessionStart/PreInvocation/PostInvocation/Stop,
+    /// and matcher-grouped lists for PreToolUse/PostToolUse.
+    private func installAntigravity(approvals: Bool) throws {
+        try writeScript(antigravityHookScript, to: paths.hookScript)
+        if approvals {
+            try writeScript(antigravityApprovalScript, to: paths.approvalScript)
+        }
+        var root = try readSettings()
+
+        let handler: [String: Any] = [
+            "type": "command",
+            "command": hookCommand,
+            "timeout": hookTimeout,
+        ]
+        var entry: [String: Any] = [:]
+        for event in Self.antigravityFlatEvents {
+            entry[event] = [handler]
+        }
+        for event in Self.antigravityGroupedEvents {
+            entry[event] = [["matcher": "*", "hooks": [handler]] as [String: Any]]
+        }
+        if approvals {
+            entry["PreToolUse"] = [[
+                "matcher": Self.antigravityQuestionMatcher,
+                "hooks": [[
+                    "type": "command",
+                    "command": approvalCommand,
+                    "timeout": approvalWaitSeconds + 10,
+                ] as [String: Any]],
+            ] as [String: Any]]
+        }
+
+        root[Self.antigravityHookName] = entry
+        try writeSettings(root)
+
+        if !approvals {
+            let fm = FileManager.default
+            try? fm.removeItem(at: paths.approvalScript)
+            try? fm.removeItem(at: paths.approvalDirectory)
+        }
+    }
+
+    private func uninstallAntigravity() throws {
+        var root = try readSettings()
+        root.removeValue(forKey: Self.antigravityHookName)
+        try writeSettings(root)
+
+        let fm = FileManager.default
+        try? fm.removeItem(at: paths.hookScript)
+        try? fm.removeItem(at: paths.approvalScript)
+        try? fm.removeItem(at: paths.spoolDirectory)
+        try? fm.removeItem(at: paths.approvalDirectory)
+    }
+
+    /// Publishes an Antigravity `ask_question` PreToolUse request and waits
+    /// for the notch's answer. Falls back to `{"decision":"allow"}` on timeout,
+    /// stop, or pass so Antigravity's native question dialog runs untouched.
+    var antigravityApprovalScript: String {
+        """
+        #!/bin/sh
+        # EncoreNotch Antigravity notch questions. Falls back to {"decision":"allow"}.
+        dir=\(Self.shellQuoted(paths.approvalDirectory.path))
+        pidfile=\(Self.shellQuoted(paths.pidFile.path))
+        pid=$(cat "$pidfile" 2>/dev/null)
+        if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+          cat >/dev/null
+          printf '{"decision":"allow"}'
+          exit 0
+        fi
+        umask 077
+        mkdir -p "$dir" 2>/dev/null
+        tmp=$(mktemp "$dir/.tmp.XXXXXX" 2>/dev/null) || { cat >/dev/null; printf '{"decision":"allow"}'; exit 0; }
+        head -c \(Self.maxPayloadBytes) >"$tmp"
+        cat >/dev/null
+        id="$$-${tmp##*/.tmp.}"
+        request="$dir/$id.request.json"
+        response="$dir/$id.response.json"
+        trap 'rm -f "$tmp" "$request" "$response"; printf '\''{"decision":"allow"}'\''; exit 0' HUP INT TERM
+        mv "$tmp" "$request" 2>/dev/null || { printf '{"decision":"allow"}'; exit 0; }
+        i=0
+        while [ "$i" -lt \(approvalWaitSeconds * 5) ]; do
+          if [ -f "$response" ]; then
+            if [ -s "$response" ]; then
+              cat "$response"
+            else
+              printf '{"decision":"allow"}'
+            fi
+            rm -f "$request" "$response"
+            exit 0
+          fi
+          kill -0 "$pid" 2>/dev/null || break
+          sleep 0.2
+          i=$((i + 1))
+        done
+        rm -f "$request" "$response"
+        printf '{"decision":"allow"}'
+        exit 0
+
+        """
+    }
+
+    /// Antigravity requires every command hook to emit a JSON object on stdout.
+    /// Emitting `{}` records the event without altering any tool or stop decision.
+    var antigravityHookScript: String {
+        """
+        #!/bin/sh
+        # EncoreNotch Antigravity monitor. Records events for the local app only.
+        spool=\(Self.shellQuoted(paths.spoolDirectory.path))
+        pidfile=\(Self.shellQuoted(paths.pidFile.path))
+        pid=$(cat "$pidfile" 2>/dev/null)
+        if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+          cat >/dev/null
+          printf '{}'
+          exit 0
+        fi
+        umask 077
+        mkdir -p "$spool" 2>/dev/null
+        tmp=$(mktemp "$spool/.tmp.XXXXXX" 2>/dev/null) || { cat >/dev/null; printf '{}'; exit 0; }
+        head -c \(Self.maxPayloadBytes) >"$tmp"
+        cat >/dev/null
+        mv "$tmp" "$spool/$$-${tmp##*/.tmp.}.json" 2>/dev/null
+        printf '{}'
+        exit 0
+
+        """
     }
 
     // MARK: - Settings

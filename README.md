@@ -5,16 +5,16 @@
 </div>
 
 
-把 MacBook 的刘海变成一座「灵动岛」：显示正在播放的音乐和同步歌词，暂存拖进来的文件，并实时显示 Claude Code 和 Codex 的会话，还能直接在刘海里批准权限请求、回答它们的选择题。
+把 MacBook 的刘海变成一座「灵动岛」：显示正在播放的音乐和同步歌词，暂存拖进来的文件，并实时显示 Claude Code、Codex 和 Antigravity 的会话，还能直接在刘海里批准权限请求、回答选择题；外接显示器支持切换为悬浮灵动岛样式。
 
 > EncoreNotch 修改自 TheBoredTeam 的 [Boring Notch](https://github.com/TheBoredTeam/boring.notch)，以 GPL-3.0 许可证发布。
-> 自 2026-11-08 起的修改：删除了日历、镜子、系统 HUD 替换、电池指示、媒体键拦截、XPC 辅助程序、Sparkle 自动更新和手势控制；新增了同步歌词、歌词窗口、Claude Code 与 Codex 会话监控，以及 Clawd 和 Codex 的动画。
+> 自 2026-11-08 起的修改：删除了日历、镜子、系统 HUD 替换、电池指示、媒体键拦截、XPC 辅助程序、Sparkle 自动更新和手势控制；新增了同步歌词（LRCLIB + QQ 音乐双源）、歌词窗口、非内建屏灵动岛 UI、QQ 音乐独立音源，以及 Claude Code、Codex 与 Antigravity 会话监控和专属动画。
 
 ## 功能
 
 ### 音乐与歌词
-- 支持 Now Playing（所有媒体 App）、Apple Music、Spotify 和 YouTube Music。
-- 从 [LRCLIB](https://lrclib.net) 获取同步歌词，支持逐字时间轴，查询结果缓存在本地。
+- 支持 Now Playing（所有媒体 App）、Apple Music、Spotify、YouTube Music 和 **QQ 音乐**（定向监听 QQ 音乐客户端，不被网页视频抢占）。
+- 从 [LRCLIB](https://lrclib.net) 和 **QQ 音乐**双源自动获取同步歌词：LRCLIB 具备逐字/逐行同步歌词时优先使用，未命中或仅有纯文本时自动补位 QQ 音乐同步歌词；查询结果缓存在本地。
 - 刘海里显示上一句、当前句和下一句；也可以在收起的刘海下方显示当前这一句。
 - 点击歌词跳转到对应位置；歌词偏移可以整体调整，也可以每首歌单独调整。
 
@@ -22,16 +22,19 @@
 
 - 歌词窗口使用 [Apple Music-like Lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics) 渲染，带专辑封面背景和播放控制。
 
-- 自动找不到时，可以手动搜索、粘贴或导入歌词。
+- 自动找不到时，可以手动在线搜索（同时检索 QQ 音乐与 LRCLIB 并标注来源）、粘贴或导入歌词。
 
     ![Agent监控演示](assets/LyricsWindowDemo.gif)
+
+### 灵动岛外观（非内建屏）
+- 在 **设置 → 通用 → 刘海尺寸** 中可将「非内建屏样式」切换为 **灵动岛**：外接显示器上显示连续圆角悬浮胶囊，并可自由调节顶部间距（0–36 pt），内建屏幕仍保持标准刘海样式。
 
 ### 暂存架
 
 - 保留BoringNotch原有的功能：把文件拖到刘海上就会展开暂存架，支持隔空投送和快速分享。
 
-### Agent 监控：Claude Code 与 Codex
-- 显示正在运行的 Claude Code 和 Codex 会话、它们的状态、当前在运行的命令或编辑的文件，以及你交给它的任务。两者都默认关闭，在设置的「Agent 监控」里分别开启。
+### Agent 监控：Claude Code、Codex 与 Antigravity
+- 显示正在运行的 Claude Code、Codex 和 Antigravity 会话、它们的状态、当前在运行的命令或编辑的文件，以及你交给它的任务。三者均默认关闭，在设置的「Agent 监控」里分别开启。
 
 - **Claude Code**：收起的刘海里，Clawd 会在 Claude 工作时敲键盘。需要授权或有问题要问时，岛会变大、闪黄色轮廓，Clawd 带着「!」蹦跳；会话完成时闪绿色轮廓，Clawd 跳一下、挥挥手再离开。
 
@@ -41,14 +44,17 @@
 
     ![Agent监控演示](assets/CodexMonitorDemo.gif)
 
-- 两个 Agent 同时有动静时，岛上优先显示更需要你处理的那一个。
+- **Antigravity**（alpha）：基于官方拱翼轮廓打造纯 Core Animation 动效，工作时紫蓝极光自下而上流动，右侧为呼吸四角星芒「✦」；等待回答时整体静止变黄，在底部拱洞内亮起脉冲「?」；任务完成时自下而上染绿原形、顺时针绘出绿环与对号后淡出，中途取消则不播放完成动画。
 
-- 播放音乐时，可以选择在频谱的位置显示形象（Clawd 或 Codex 的花朵），还是状态标记（星号 ✻ 或圆点）。
+- 多个 Agent 同时有动静时，岛上优先显示更需要你处理的那一个。
 
-- 开启「在刘海中批准权限请求」后，可以点击岛直接允许或拒绝请求，也能回答选择题。90 秒内没有回应时，会交回 Agent 自己的授权流程。
+- 播放音乐时，可以选择在频谱的位置显示形象（Clawd、Codex 花朵或 Antigravity 图标），还是状态标记（星号 ✻、圆点或四角星 ✦）。
+
+- 开启「在刘海中批准权限请求」/「在刘海中回答选择题」后，可以点击岛直接允许或拒绝请求，也能回答选择题。90 秒内没有回应时，会交回 Agent 自己的流程。
   - Codex 没有让外部程序填写答案的接口：在刘海里回答 Codex 的选择题时，Codex 那边的提问会被跳过，你的答案作为原因交给 Codex。需要自由输入或标记为敏感的问题，仍由 Codex 自己提问。
+  - Antigravity 目前没有独立的 `PermissionRequest` 钩子，因此仅拦截 `ask_question` 选择题，绝不干扰 Antigravity 的自动审批模式；超时或点击「回 Antigravity 回答」时会直接弹出 Antigravity 原生问答框。
 
-开启 Claude Code 监控会在 `~/.claude/settings.json` 中加入钩子（hooks），开启 Codex 监控会在 `~/.codex/hooks.json` 中加入钩子（设置了 `CODEX_HOME` 时写在那里）。修改前都会先备份原文件，关闭时只删除这里加入的条目。App 没有运行时，钩子什么都不做。
+开启 Claude Code 监控会在 `~/.claude/settings.json` 中加入钩子（hooks），开启 Codex 监控会在 `~/.codex/hooks.json` 中加入钩子（设置了 `CODEX_HOME` 时写在那里），开启 Antigravity 监控会在 `~/.gemini/config/hooks.json` 中写入独立的 `"encore-notch"` 命名钩子。修改前都会先备份原文件，关闭时只删除这里加入的条目。App 没有运行时，钩子什么都不做。
 
 > **Codex 需要先信任钩子才会运行它。** 开启 Codex 监控后，在 Codex 里输入 `/hooks`（Codex App 中是「设置 > Hooks」），信任 EncoreNotch 的钩子。开关「在刘海中批准权限请求」会增减钩子，改动后需要再信任一次。
 
@@ -126,4 +132,5 @@ scripts/package.sh path/to/EncoreNotch.app
 - [NotchDrop](https://github.com/Lakr233/NotchDrop)：暂存架功能最初的来源。
 - [Apple Music-like Lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics)：歌词窗口的渲染。
 - [LRCLIB](https://lrclib.net)：歌词来源。
+- [Atoll](https://github.com/Ebullioscopic/Atoll)：非内建屏悬浮灵动岛（`DynamicIslandPillShape`）设计参考。
 - Clawd 是 Anthropic 的 Claude Code 吉祥物，这里的像素形象依照终端里的横幅绘制。

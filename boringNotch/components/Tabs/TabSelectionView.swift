@@ -27,13 +27,14 @@ struct TabSelectionView: View {
     @Default(.boringShelf) private var shelfEnabled
     @Default(.claudeMonitorEnabled) private var claudeEnabled
     @Default(.codexMonitorEnabled) private var codexEnabled
+    @Default(.antigravityMonitorEnabled) private var antigravityEnabled
 
     private var visibleTabs: [TabModel] {
         tabs.filter { tab in
             switch tab.view {
             case .home: return true
             case .shelf: return shelfEnabled
-            case .claude: return claudeEnabled || codexEnabled
+            case .claude: return claudeEnabled || codexEnabled || antigravityEnabled
             }
         }
     }

@@ -22,6 +22,7 @@ struct ContentView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var claudeMonitor = ClaudeMonitor.app
     @ObservedObject var codexMonitor = ClaudeMonitor.codex
+    @ObservedObject var antigravityMonitor = ClaudeMonitor.antigravity
     @ObservedObject var clawdStage = ClawdStage.shared
     @Default(.claudeMusicIndicator) var claudeMusicIndicator
     @State private var hoverTask: Task<Void, Never>?
@@ -39,6 +40,8 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.enableLyrics) var lyricsEnabled
     @Default(.showLyricsInClosedNotch) var closedLyricsEnabled
+    @Default(.externalDisplayStyle) var externalDisplayStyle
+    @Default(.dynamicIslandTopMargin) var dynamicIslandTopMargin
     @ObservedObject var lyrics = LyricsController.app
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -46,6 +49,39 @@ struct ContentView: View {
 
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
+
+    private var currentScreenUUID: String? {
+        vm.screenUUID ?? coordinator.selectedScreenUUID
+    }
+
+    private var isDynamicIslandMode: Bool {
+        _ = externalDisplayStyle
+        return shouldUseDynamicIslandMode(for: currentScreenUUID)
+    }
+
+    private var pillTopOffset: CGFloat {
+        isDynamicIslandMode ? max(0, dynamicIslandTopMargin) : 0
+    }
+
+    private var isClosedVerticallyExpanded: Bool {
+        showsClawdCaption
+            || showsClosedLyric
+            || (coordinator.sneakPeek.show && coordinator.sneakPeek.type == .music && vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard)
+    }
+
+    private var currentPillCornerRadius: CGFloat {
+        if vm.notchState == .open {
+            return dynamicIslandPillCornerRadiusInsets.opened
+        }
+        if isClosedVerticallyExpanded {
+            return dynamicIslandPillCornerRadiusInsets.closedExpanded
+        }
+        return max(vm.effectiveClosedNotchHeight / 2, dynamicIslandPillCornerRadiusInsets.closed)
+    }
+
+    private var currentPillShape: DynamicIslandPillShape {
+        DynamicIslandPillShape(cornerRadius: currentPillCornerRadius)
+    }
 
     private var topCornerRadius: CGFloat {
        ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
@@ -62,6 +98,10 @@ struct ContentView: View {
         )
     }
 
+    private var resolvedClipShape: AnyShape {
+        isDynamicIslandMode ? AnyShape(currentPillShape) : AnyShape(currentNotchShape)
+    }
+
     private var showsClosedLyric: Bool {
         guard !showsClawdCaption, lyricsEnabled, closedLyricsEnabled, vm.notchState == .closed, !vm.hideOnClosed,
               !coordinator.sneakPeek.show, musicManager.isPlaying || !musicManager.isPlayerIdle,
@@ -71,13 +111,22 @@ struct ContentView: View {
     }
 
     /// The agent the closed island shows: whichever most needs attention,
-    /// Claude Code when they tie.
+    /// breaking ties in Claude Code -> Codex -> Antigravity order.
     private var displayedAgent: AgentKind {
-        clawdStage.phase(for: codexMonitor).priority > clawdStage.phase(for: claudeMonitor).priority ? .codex : .claude
+        let candidates: [(AgentKind, Int)] = [
+            (.claude, clawdStage.phase(for: claudeMonitor).priority),
+            (.codex, clawdStage.phase(for: codexMonitor).priority),
+            (.antigravity, clawdStage.phase(for: antigravityMonitor).priority),
+        ]
+        return candidates.max { lhs, rhs in lhs.1 < rhs.1 }?.0 ?? .claude
     }
 
     private var displayedMonitor: ClaudeMonitor {
-        displayedAgent == .codex ? codexMonitor : claudeMonitor
+        switch displayedAgent {
+        case .claude: return claudeMonitor
+        case .codex: return codexMonitor
+        case .antigravity: return antigravityMonitor
+        }
     }
 
     /// The state of the session most in need of attention.
@@ -90,7 +139,7 @@ struct ContentView: View {
     }
 
     private var pendingApprovalCount: Int {
-        claudeMonitor.pendingApprovals.count + codexMonitor.pendingApprovals.count
+        claudeMonitor.pendingApprovals.count + codexMonitor.pendingApprovals.count + antigravityMonitor.pendingApprovals.count
     }
 
     private var showsClosedClaudeIndicator: Bool {
@@ -165,43 +214,66 @@ struct ContentView: View {
         return chinWidth
     }
 
+    private var notchHorizontalPadding: CGFloat {
+        if isDynamicIslandMode {
+            return vm.notchState == .open ? 6 : 12
+        }
+        return vm.notchState == .open
+            ? (Defaults[.cornerRadiusScaling] ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom)
+            : cornerRadiusInsets.closed.bottom
+    }
+
     var body: some View {
+        let targetWindowSize = notchWindowSize(for: currentScreenUUID)
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 let mainLayout = NotchLayout()
                     .frame(alignment: .top)
-                    .padding(
-                        .horizontal,
-                        vm.notchState == .open
-                        ? Defaults[.cornerRadiusScaling]
-                        ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
-                        : cornerRadiusInsets.closed.bottom
-                    )
+                    .padding(.horizontal, notchHorizontalPadding)
+                    .padding(.top, (isDynamicIslandMode && vm.notchState == .open) ? 4 : 0)
                     .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                     .background(.black)
-                    .clipShape(currentNotchShape)
+                    .clipShape(resolvedClipShape)
                     .overlay(alignment: .top) {
-                        Rectangle()
-                            .fill(.black)
-                            .frame(height: 1)
-                            .padding(.horizontal, topCornerRadius)
+                        if !isDynamicIslandMode {
+                            Rectangle()
+                                .fill(.black)
+                                .frame(height: 1)
+                                .padding(.horizontal, topCornerRadius)
+                        }
+                    }
+                    .overlay {
+                        if isDynamicIslandMode && !showsClawdCaption {
+                            currentPillShape
+                                .strokeBorder(.white.opacity(0.14), lineWidth: 0.5)
+                                .allowsHitTesting(false)
+                        }
                     }
                     .overlay {
                         // A grown island is easy to miss under a lyric line, so it also flashes.
                         if showsClawdCaption {
                             PulsingOutline(
-                                cornerRadius: cornerRadiusInsets.closed.bottom,
+                                cornerRadius: isDynamicIslandMode ? currentPillCornerRadius : cornerRadiusInsets.closed.bottom,
                                 color: clawdPhase == .celebrating
                                     ? Color(red: 0.3, green: 0.85, blue: 0.45)
-                                    : Color(red: 1, green: 0.76, blue: 0.2)
+                                    : Color(red: 1, green: 0.76, blue: 0.2),
+                                isDynamicIslandMode: isDynamicIslandMode
                             )
-                            // The black body sits inside the flared top corners.
-                            .padding(.horizontal, topCornerRadius)
+                            // In standard notch mode, the black body sits inside the flared top corners.
+                            .padding(.horizontal, isDynamicIslandMode ? 0 : topCornerRadius)
                         }
                     }
                     .shadow(
-                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
-                            ? .black.opacity(0.7) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
+                        color: Defaults[.enableShadow]
+                            ? (isDynamicIslandMode
+                                ? .black.opacity(vm.notchState == .open || isHovering ? 0.65 : 0.35)
+                                : ((vm.notchState == .open || isHovering) ? .black.opacity(0.7) : .clear))
+                            : .clear,
+                        radius: (Defaults[.enableShadow] && (isDynamicIslandMode || vm.notchState == .open || isHovering))
+                            ? (isDynamicIslandMode
+                                ? ((vm.notchState == .open || isHovering) ? 10 : 5)
+                                : (Defaults[.cornerRadiusScaling] ? 6 : 4))
+                            : 0
                     )
                     .padding(
                         .bottom,
@@ -218,7 +290,7 @@ struct ContentView: View {
                             .animation(vm.notchState == .open ? openAnimation : closeAnimation, value: vm.notchState)
                             .animation(animationSpring, value: clawdPhase)
                     }
-                    .contentShape(Rectangle())
+                    .contentShape(resolvedClipShape)
                     .onHover { hovering in
                         handleHover(hovering)
                     }
@@ -264,6 +336,9 @@ struct ContentView: View {
                         //                    }
                         //                    .keyboardShortcut("E", modifiers: .command)
                     }
+                    .padding(.horizontal, isDynamicIslandMode ? dynamicIslandShadowInset : 0)
+                    .padding(.top, pillTopOffset)
+                    .padding(.bottom, isDynamicIslandMode ? dynamicIslandShadowInset : 0)
                 if vm.chinHeight > 0 {
                     Rectangle()
                         .fill(Color.black.opacity(0.01))
@@ -271,8 +346,8 @@ struct ContentView: View {
                 }
             }
         }
-        .padding(.bottom, 8)
-        .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
+        .padding(.bottom, isDynamicIslandMode ? 0 : 8)
+        .frame(maxWidth: targetWindowSize.width, maxHeight: targetWindowSize.height, alignment: .top)
         .compositingGroup()
         .background(dragDetector)
         .preferredColorScheme(.dark)
@@ -480,14 +555,14 @@ struct ContentView: View {
         }
     }
 
-    /// Clawd's captions stay orange. Codex's match its mascot: yellow while
-    /// it waits for you, green once a task completes.
+    /// Clawd's captions stay orange. Codex and Antigravity match their mascots:
+    /// yellow while waiting for you, green once a task completes.
     func ClawdCaption(_ text: String, agent: AgentKind) -> some View {
         Text(text)
             .font(.system(size: 12, weight: .semibold, design: .rounded))
-            .foregroundStyle(agent == .codex
-                ? Color(nsColor: clawdPhase == .celebrating ? codexGreen : codexYellow)
-                : Color(red: 0.95, green: 0.62, blue: 0.48))
+            .foregroundStyle(agent == .claude
+                ? Color(red: 0.95, green: 0.62, blue: 0.48)
+                : Color(nsColor: clawdPhase == .celebrating ? codexGreen : codexYellow))
             .lineLimit(1)
             .frame(maxWidth: .infinity)
             .padding(.bottom, 6)
@@ -806,25 +881,34 @@ private struct DelayedReveal<Content: View>: View {
     }
 }
 
-/// An outline that flashes while Clawd announces something. It follows the
-/// island's sides and bottom corners and leaves the screen edge open.
+/// An outline that flashes while Clawd announces something. In standard notch
+/// mode it follows the island's sides and bottom corners (open along the top);
+/// in Dynamic Island mode it traces the entire floating pill.
 private struct PulsingOutline: View {
     let cornerRadius: CGFloat
     let color: Color
+    var isDynamicIslandMode: Bool = false
     @State private var bright = false
 
     private let lineWidth: CGFloat = 2
 
     var body: some View {
-        IslandOutline(bottomCornerRadius: cornerRadius, inset: lineWidth / 2)
-            .stroke(color, lineWidth: lineWidth)
-            .opacity(bright ? 1 : 0.15)
-            .allowsHitTesting(false)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) {
-                    bright = true
-                }
+        Group {
+            if isDynamicIslandMode {
+                DynamicIslandPillShape(cornerRadius: cornerRadius)
+                    .strokeBorder(color, lineWidth: lineWidth)
+            } else {
+                IslandOutline(bottomCornerRadius: cornerRadius, inset: lineWidth / 2)
+                    .stroke(color, lineWidth: lineWidth)
             }
+        }
+        .opacity(bright ? 1 : 0.15)
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) {
+                bright = true
+            }
+        }
     }
 }
 

@@ -75,9 +75,15 @@ public enum SessionReducer {
             session.lastTurnInterrupted = false
             session.task = event.prompt ?? session.task
             session.action = nil
+        case "PreInvocation":
+            // Antigravity: runs before each model call in a turn.
+            session.state = .working(tool: nil)
+            session.turnStartedAt = session.turnStartedAt ?? event.timestamp
+            session.lastTurnInterrupted = false
+            session.task = event.prompt ?? session.task
         case "PreToolUse":
             // A question tool waits for the user much like a permission prompt.
-            // Codex asks this way, with no PermissionRequest to follow.
+            // Codex and Antigravity ask this way, with no PermissionRequest to follow.
             if let tool = event.toolName, AgentKind.questionTools.contains(tool) {
                 session.state = .waitingForApproval(tool: tool)
             } else {
@@ -88,16 +94,25 @@ public enum SessionReducer {
         case "PermissionRequest":
             session.state = .waitingForApproval(tool: event.toolName)
             session.action = event.toolSummary ?? session.action
-        case "PostToolUse", "PostToolUseFailure", "PermissionDenied":
+        case "PostToolUse", "PostToolUseFailure", "PermissionDenied", "PostInvocation":
             // A background task can report after the turn already ended.
             if session.turnStartedAt != nil {
                 session.state = .working(tool: nil)
+                session.action = event.toolSummary ?? session.action
             }
         case "Notification":
             applyNotification(event, to: &session)
         case "Stop":
-            endTurn(&session, state: .waitingForInput)
-            session.lastTurnInterrupted = false
+            if event.terminationReason == "USER_CANCELED" {
+                endTurn(&session, state: .waitingForInput)
+                session.lastTurnInterrupted = true
+            } else if event.terminationReason == "ERROR" || event.error != nil {
+                endTurn(&session, state: .failed(reason: event.error))
+                session.lastTurnInterrupted = true
+            } else {
+                endTurn(&session, state: .waitingForInput)
+                session.lastTurnInterrupted = false
+            }
         case "Interrupt":
             // Codex: the user stopped the turn.
             endTurn(&session, state: .waitingForInput)

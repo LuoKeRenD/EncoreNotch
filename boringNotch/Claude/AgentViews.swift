@@ -6,7 +6,8 @@
 import ClaudeMonitorKit
 import SwiftUI
 
-/// The agent's mascot: Clawd for Claude Code, the ">_" ring for Codex.
+/// The agent's mascot: Clawd for Claude Code, the ">_" ring for Codex, or the
+/// sculpted arch mark for Antigravity.
 struct AgentMascot: View {
     let agent: AgentKind
     let script: ClawdScript
@@ -17,11 +18,12 @@ struct AgentMascot: View {
         switch agent {
         case .claude: ClawdSprite(script: script, unit: unit, slotWidth: slotWidth)
         case .codex: CodexSprite(script: script, unit: unit, slotWidth: slotWidth)
+        case .antigravity: AntigravitySprite(script: script, unit: unit, slotWidth: slotWidth)
         }
     }
 }
 
-/// The agent's small status mark: Claude Code's asterisk or Codex's dot.
+/// The agent's small status mark: Claude Code's asterisk, Codex's dot, or Antigravity's spark.
 struct AgentIndicator: View {
     let agent: AgentKind
     let state: ClaudeSessionState
@@ -31,6 +33,7 @@ struct AgentIndicator: View {
         switch agent {
         case .claude: ClaudeSpinner(state: state, size: size)
         case .codex: CodexDot(state: state, size: size)
+        case .antigravity: AntigravitySpark(state: state, size: size)
         }
     }
 }
@@ -38,6 +41,10 @@ struct AgentIndicator: View {
 extension ClawdTiming {
     /// When the real spectrum takes its place, for whichever mascot puts it there.
     static func spectrumAppears(for prop: ClawdProp, agent: AgentKind) -> TimeInterval? {
-        agent == .codex ? CodexTiming.spectrumAppears(for: prop) : spectrumAppears(for: prop)
+        switch agent {
+        case .claude: return spectrumAppears(for: prop)
+        case .codex: return CodexTiming.spectrumAppears(for: prop)
+        case .antigravity: return AntigravityTiming.spectrumAppears(for: prop)
+        }
     }
 }

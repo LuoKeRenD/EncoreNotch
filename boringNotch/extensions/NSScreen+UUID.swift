@@ -9,12 +9,30 @@ import AppKit
 import CoreGraphics
 
 extension NSScreen {
-    /// Returns a persistent UUID for this display
-    var displayUUID: String? {
+    /// CoreGraphics display ID for this screen (valid for the current session).
+    var displayID: CGDirectDisplayID? {
         guard let number = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
             return nil
         }
-        let displayID = CGDirectDisplayID(number.uint32Value)
+        return CGDirectDisplayID(number.uint32Value)
+    }
+
+    /// Whether this screen is the Mac's built-in display.
+    var isBuiltInDisplay: Bool {
+        guard let displayID else { return false }
+        return CGDisplayIsBuiltin(displayID) != 0
+    }
+
+    /// Whether this screen has a physical hardware notch.
+    var hasPhysicalNotch: Bool {
+        safeAreaInsets.top > 0
+    }
+
+    /// Returns a persistent UUID for this display
+    var displayUUID: String? {
+        guard let displayID else {
+            return nil
+        }
         guard let uuid = CGDisplayCreateUUIDFromDisplayID(displayID) else {
             return nil
         }
